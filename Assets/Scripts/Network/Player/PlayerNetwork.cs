@@ -1,11 +1,13 @@
-using System;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-public class PlayerNetwork : NetworkBehaviour
+public abstract class PlayerNetwork : NetworkBehaviour, IAbility
 {
-    [SerializeField] float moveSpeed = 3f;
+    public float moveSpeed = 3f;
+    public string className;
+    public int maxHealth;
+    public int currentHealth;
     [SerializeField] Transform spawnObjectPrefab;
     [SerializeField] private InputReader inputReader;
 
@@ -20,24 +22,33 @@ public class PlayerNetwork : NetworkBehaviour
             stunt = false,
             message = "Praise the sun!"
         }
-        , NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner
+        , NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner 
     );
 
     private void OnEnable()
     {
         inputReader.Move += Move;
+        inputReader.Ability += UseAbility;
     }
 
     private void OnDisable()
     {
         inputReader.Move -= Move;
+        inputReader.Ability -= UseAbility;
     }
 
-    private void Move(Vector3 movement)
+    protected virtual void Move(Vector3 movement)
     {
         direction = movement;
     }
 
+    protected abstract void UseAbility();
+
+    protected virtual void ChangeSkin()
+    {
+        Debug.Log("ChangeSkin");
+    }
+    
     public override void OnNetworkSpawn()
     {
         playerData.OnValueChanged += (PlayerData previousValue, PlayerData newValue) =>
@@ -108,6 +119,11 @@ public class PlayerNetwork : NetworkBehaviour
     void TestSpecifiedInParamsRpc(RpcParams rpcParams)
     {
         Debug.Log("TestSpecifiedInParamsRpc");
+    }
+
+    public void SpecialAbility()
+    {
+        
     }
 }
 

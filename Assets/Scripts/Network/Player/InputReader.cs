@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions
 {
     public event Action<Vector3> Move = delegate { };
-    
+    public event Action Ability = delegate { };
+
     private PlayerInputActions playerInput;
 
     private void OnEnable()
@@ -37,5 +38,15 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions
         }
 
         Move.Invoke(playerInput.Player.Move.ReadValue<Vector3>());
+    }
+
+    public void OnUseAbility(InputAction.CallbackContext context)
+    {
+        if (!context.performed)
+        {
+            return;
+        }
+
+        Ability.Invoke();
     }
 }

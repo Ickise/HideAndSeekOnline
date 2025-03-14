@@ -893,7 +893,13 @@ PlayerSettings:
   XboxOneOverrideIdentityName: 
   XboxOneOverrideIdentityPublisher: 
   vrEditorSettings: {}
-  cloudServicesEnabled: {}
+  cloudServicesEnabled:
+    Build: 0
+    Game Performance: 0
+    Legacy Analytics: 0
+    Purchasing: 0
+    UDP: 0
+    Unity Ads: 0
   luminIcon:
     m_Name: 
     m_ModelFolderPath: 
@@ -915,10 +921,10 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 2
   windowsGamepadBackendHint: 0
-  cloudProjectId: f66ac764-8b20-47d9-81a8-769d66262394
+  cloudProjectId: c49a1a5f-7d04-485f-85f0-eb297529c3d4
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: New
+  projectName: Multiplayer
   organizationId: ickise
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

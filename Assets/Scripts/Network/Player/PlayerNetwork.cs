@@ -1,3 +1,4 @@
+using System;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -22,17 +23,17 @@ public class PlayerNetwork : NetworkBehaviour
         , NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner
     );
 
-    protected override void OnNetworkPostSpawn()
+    private void OnEnable()
     {
         inputReader.Move += Move;
     }
 
-    public override void OnNetworkDespawn()
+    private void OnDisable()
     {
         inputReader.Move -= Move;
     }
 
-    private void Move(Vector2 movement)
+    private void Move(Vector3 movement)
     {
         direction = movement;
     }
@@ -53,10 +54,12 @@ public class PlayerNetwork : NetworkBehaviour
             return;
         }
 
-        direction = Vector3.zero;
+        if (direction == Vector3.zero)
+        {
+            return;
+        }
 
         transform.position += direction * moveSpeed * Time.deltaTime;
-
 
         // playerData.Value = new PlayerData()
         // {

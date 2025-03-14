@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 [CreateAssetMenu(menuName = "ScriptableObjects/InputReader")]
 public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions
 {
-    public event Action<Vector2> Move = delegate { };
+    public event Action<Vector3> Move = delegate { };
     
     private PlayerInputActions playerInput;
 
@@ -32,10 +32,10 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions
     {
         if (!context.performed)
         {
-            Move.Invoke(Vector2.zero);
+            Move.Invoke(Vector3.zero);
             return;
         }
 
-        Move.Invoke(playerInput.Player.Move.ReadValue<Vector2>());
+        Move.Invoke(playerInput.Player.Move.ReadValue<Vector3>());
     }
 }

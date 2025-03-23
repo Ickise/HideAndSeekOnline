@@ -106,4 +106,9 @@ public class PlayerNetwork : NetworkBehaviour
     {
         playerRole.Value = role;
     }
+    
+    public PlayerRole GetRole()
+    {
+        return playerRole.Value;
+    }
 }

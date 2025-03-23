@@ -1,4 +1,4 @@
 public interface IAbility
 {
-   void SpecialAbility();
+    void UseAbility();
 }

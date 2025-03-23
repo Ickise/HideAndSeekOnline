@@ -1,29 +1,22 @@
-using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-public abstract class PlayerNetwork : NetworkBehaviour, IAbility
+public class PlayerNetwork : NetworkBehaviour
 {
-    public float moveSpeed = 3f;
-    public string className;
-    public int maxHealth;
-    public int currentHealth;
-    [SerializeField] Transform spawnObjectPrefab;
-    [SerializeField] private InputReader inputReader;
+    [SerializeField, Header("References")] private InputReader inputReader;
+    [SerializeField] private Material speedSkin;
+    [SerializeField] private Material invisibilitySkin;
+    [SerializeField] private MeshRenderer meshRenderer;
 
-    Vector3 direction;
+    [SerializeField, Header("Settings")] private float baseMoveSpeed = 3f;
 
-    // NetworkVariable<int> randomNumber = new(1, NetworkVariableReadPermission.Everyone,NetworkVariableWritePermission.Owner);
+    private float currentSpeedMultiplier = 1f;
 
-    NetworkVariable<PlayerData> playerData = new(
-        new PlayerData
-        {
-            life = 100,
-            stunt = false,
-            message = "Praise the sun!"
-        }
-        , NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner 
-    );
+    private PlayerClass playerClass;
+
+    private Vector3 direction;
+
+    private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.SpeedBoost);
 
     private void OnEnable()
     {
@@ -37,106 +30,59 @@ public abstract class PlayerNetwork : NetworkBehaviour, IAbility
         inputReader.Ability -= UseAbility;
     }
 
+    public override void OnNetworkSpawn()
+    {
+        ApplyClass(selectedClass.Value);
+
+        selectedClass.OnValueChanged += (oldValue, newValue) => ApplyClass(newValue);
+    }
+
+    [ServerRpc]
+    private void SelectClassServerRpc(ClassType newClass)
+    {
+        selectedClass.Value = newClass;
+    }
+
+    private void ApplyClass(ClassType classType)
+    {
+        switch (classType)
+        {
+            case ClassType.SpeedBoost:
+                playerClass = new SpeedBoostClass(speedSkin, this);
+                break;
+            case ClassType.Invisibility:
+                playerClass = new InvisibilityClass(invisibilitySkin, this);
+                break;
+        }
+
+        ChangeSkin(playerClass.Skin);
+    }
+
     protected virtual void Move(Vector3 movement)
     {
         direction = movement;
     }
 
-    protected abstract void UseAbility();
-
-    protected virtual void ChangeSkin()
+    protected virtual void ChangeSkin(Material skin)
     {
-        Debug.Log("ChangeSkin");
+        meshRenderer.material = skin;
     }
-    
-    public override void OnNetworkSpawn()
+
+    private void UseAbility()
     {
-        playerData.OnValueChanged += (PlayerData previousValue, PlayerData newValue) =>
-        {
-            Debug.Log(OwnerClientId + " Life : " + playerData.Value.life + " Stunt : " + playerData.Value.stunt
-                      + " message : " + playerData.Value.message);
-        };
+        playerClass.ActivateAbility();
     }
 
     void Update()
     {
-        if (!IsOwner)
-        {
+        if (!IsOwner || direction == Vector3.zero)
             return;
-        }
 
-        if (direction == Vector3.zero)
-        {
-            return;
-        }
-
-        transform.position += direction * moveSpeed * Time.deltaTime;
-
-        // playerData.Value = new PlayerData()
-        // {
-        // 	life  = Random.Range(0, 100),
-        // 	stunt = playerData.Value.stunt,
-        // 	message = "Praise the sun!!!!!!!!"
-        // };
-
-
-        // TestRpc(new RpcParams());
-
-        // OpenDoorRpc();
-        //PushLeverRpc("Praise the sun!");
-
-        // TestSpecifiedInParamsRpc(RpcTarget.Single(1, RpcTargetUse.Temp));
-
-        //     Transform spawnedObjectTransform =
-        //       Instantiate(spawnObjectPrefab, Random.insideUnitSphere * 5, quaternion.identity);
-        //      spawnedObjectTransform.GetComponent<NetworkObject>().Spawn(true);
+        transform.position += direction * baseMoveSpeed * currentSpeedMultiplier * Time.deltaTime;
     }
 
-    // Toujours mettre ServerRpc ou ClientRpc et mettre un attribut [Rpc()]
-
-    [Rpc(SendTo.Server)]
-    void TestRpc(RpcParams rpcParams)
+    public void SetSpeedMultiplier(float multiplier)
     {
-        Debug.Log("TestRPC " + OwnerClientId + "   rpcParams: " + rpcParams.Receive.SenderClientId);
-    }
-
-
-    [Rpc(SendTo.Server)]
-    void PushLeverRpc(string message)
-    {
-        Debug.Log("PushLever " + OwnerClientId + "  " + message);
-        OpenDoorRpc();
-    }
-
-    [Rpc(SendTo.Everyone)]
-    void OpenDoorRpc()
-    {
-        Debug.Log("OpenDoor " + OwnerClientId);
-    }
-
-
-    [Rpc(SendTo.SpecifiedInParams)]
-    void TestSpecifiedInParamsRpc(RpcParams rpcParams)
-    {
-        Debug.Log("TestSpecifiedInParamsRpc");
-    }
-
-    public void SpecialAbility()
-    {
-        
-    }
-}
-
-public struct PlayerData : INetworkSerializable
-{
-    public int life;
-    public bool stunt;
-    public FixedString128Bytes message;
-
-    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
-    {
-        serializer.SerializeValue(ref life);
-        serializer.SerializeValue(ref stunt);
-        serializer.SerializeValue(ref message);
+        currentSpeedMultiplier = multiplier;
     }
 }

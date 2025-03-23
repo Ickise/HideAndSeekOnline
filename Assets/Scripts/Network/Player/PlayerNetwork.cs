@@ -1,3 +1,4 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -16,7 +17,15 @@ public class PlayerNetwork : NetworkBehaviour
 
     private Vector3 direction;
 
+    private GameManagerNetwork gameManagerNetwork;
+    
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.SpeedBoost);
+    private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
+
+    private void Start()
+    {
+        gameManagerNetwork = GameManagerNetwork.instance;
+    }
 
     private void OnEnable()
     {
@@ -32,8 +41,15 @@ public class PlayerNetwork : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        ApplyClass(selectedClass.Value);
-
+        if (IsOwner)
+        {
+            gameManagerNetwork.RegisterPlayer(this);
+            SelectClassServerRpc(ClassType.SpeedBoost); // Par défaut
+        }
+        else
+        {
+            ApplyClass(selectedClass.Value);
+        }
         selectedClass.OnValueChanged += (oldValue, newValue) => ApplyClass(newValue);
     }
 
@@ -70,7 +86,7 @@ public class PlayerNetwork : NetworkBehaviour
 
     private void UseAbility()
     {
-        playerClass.ActivateAbility();
+        playerClass?.ActivateAbility();
     }
 
     void Update()
@@ -84,5 +100,10 @@ public class PlayerNetwork : NetworkBehaviour
     public void SetSpeedMultiplier(float multiplier)
     {
         currentSpeedMultiplier = multiplier;
+    }
+    
+    public void SetRole(PlayerRole role)
+    {
+        playerRole.Value = role;
     }
 }

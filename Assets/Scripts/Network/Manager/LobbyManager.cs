@@ -22,6 +22,7 @@ public class LobbyManager : MonoBehaviour
     [SerializeField] TMP_InputField lobbyCodeTextField;
     [SerializeField] TMP_InputField playerNameTextField;
     [SerializeField] Transform startGameButtonTransform;
+    [SerializeField] private int maxPlayerNumber = 4;
 
     void Awake()
     {
@@ -34,7 +35,6 @@ public class LobbyManager : MonoBehaviour
         // il faut installer le  Steamworks SDK
         //SignInWithSteamAsync
 
-
         await UnityServices.InitializeAsync();
 
         AuthenticationService.Instance.SignedIn += () =>
@@ -44,8 +44,25 @@ public class LobbyManager : MonoBehaviour
 
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
 
-        playerName = "Mickael" + Random.Range(10, 99);
+        playerName = "Enzo" + Random.Range(10, 99);
         Debug.Log("Player Name: " + playerName);
+    }
+
+    public async void Authenticate(string playerName)
+    {
+        this.playerName = playerName;
+        InitializationOptions initializationOptions = new InitializationOptions();
+        initializationOptions.SetProfile(playerName);
+
+        await UnityServices.InitializeAsync(initializationOptions);
+
+        AuthenticationService.Instance.SignedIn += () =>
+        {
+            Debug.Log("Signed in!" + AuthenticationService.Instance.PlayerId);
+
+            // RefreshLobbyList();
+        };
+        await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
 
     void Update()
@@ -110,7 +127,6 @@ public class LobbyManager : MonoBehaviour
         try
         {
             string lobbyName = "MyLobby";
-            int maxPlayers = 4;
 
             CreateLobbyOptions createLobbyOptions = new()
             {
@@ -129,14 +145,14 @@ public class LobbyManager : MonoBehaviour
                 }
             };
 
-            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, maxPlayers, createLobbyOptions);
+            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, maxPlayerNumber, createLobbyOptions);
 
             hostLobby = lobby;
             joinedLobby = hostLobby;
 
             startGameButtonTransform.gameObject.SetActive(true);
 
-            Debug.Log("Lobby Created      Lobby Name: " + lobby.Name + "      Max Player: " + maxPlayers +
+            Debug.Log("Lobby Created      Lobby Name: " + lobby.Name + "      Max Player: " + maxPlayerNumber +
                       "      Lobby Id: " + lobby.Id + "      LobbyCode: " + lobby.LobbyCode + "      Game Mode: " +
                       lobby.Data[keyGameMode].Value);
             PrintPlayers(hostLobby);
@@ -157,14 +173,13 @@ public class LobbyManager : MonoBehaviour
     {
         try
         {
-            QueryLobbiesOptions queryLobbiesOptions = new()
+            QueryLobbiesOptions queryLobbiesOptions = new QueryLobbiesOptions
             {
                 Count = 25,
                 Filters = new List<QueryFilter>
                 {
                     //Filtre tout les lobby avec au moins 1 slot de libre
-                    new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, "0", QueryFilter.OpOptions.GT),
-                    //Filtre tout les lobby sont CaptureTheFlag
+                    new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, "0", QueryFilter.OpOptions.GT)
                     // new QueryFilter(QueryFilter.FieldOptions.S1,"CaptureTheFlag", QueryFilter.OpOptions.EQ)
                 },
                 Order = new List<QueryOrder>
@@ -194,12 +209,12 @@ public class LobbyManager : MonoBehaviour
 
     public void JointLobbyButton()
     {
-        JointLobby();
+        JoinLobby();
     }
 
 
     [ContextMenu("Joint Lobby")]
-    async void JointLobby()
+    async void JoinLobby()
     {
         try
         {

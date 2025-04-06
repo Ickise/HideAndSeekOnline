@@ -259,8 +259,7 @@ public class LobbyManager : MonoBehaviour
     }
 
 
-    public async void CreateLobbyWithRelay(string lobbyName, int maxPlayers, bool isPrivate,
-        LobbyManager.GameMode gameMode)
+    public async void CreateLobbyWithRelay(string lobbyName, int maxPlayers, bool isPrivate, GameMode gameMode)
     {
         Debug.Log("Creating relay...");
         string relayCode = await RelayManager.instance.CreateRelay();
@@ -293,7 +292,7 @@ public class LobbyManager : MonoBehaviour
 
         NetworkManager.Singleton.StartHost();
         Debug.Log("You are now the Host!");
-        
+
         SetPlayerReady(true);
     }
 

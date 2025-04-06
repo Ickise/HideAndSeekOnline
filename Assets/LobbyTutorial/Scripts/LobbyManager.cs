@@ -37,8 +37,7 @@ public class LobbyManager : MonoBehaviour
 
     public enum GameMode
     {
-        CaptureTheFlag,
-        Conquest
+        HideAndSeek
     }
 
     public enum PlayerCharacter
@@ -193,11 +192,8 @@ public class LobbyManager : MonoBehaviour
             switch (gameMode)
             {
                 default:
-                case GameMode.CaptureTheFlag:
-                    gameMode = GameMode.Conquest;
-                    break;
-                case GameMode.Conquest:
-                    gameMode = GameMode.CaptureTheFlag;
+                case GameMode.HideAndSeek:
+                    gameMode = GameMode.HideAndSeek; // Pour switch il faut mettre l'enum suivant, étant donné que je n'ai que 1 mode de jeu, je remets le même.
                     break;
             }
 

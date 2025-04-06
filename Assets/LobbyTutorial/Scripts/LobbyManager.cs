@@ -36,7 +36,7 @@ public class LobbyManager : MonoBehaviour
     {
         public List<Lobby> lobbyList;
     }
-    
+
     public enum GameMode
     {
         HideAndSeek
@@ -259,20 +259,19 @@ public class LobbyManager : MonoBehaviour
     }
 
 
-    public async void CreateLobby(string lobbyName, int maxPlayers, bool isPrivate, GameMode gameMode)
+    public async void CreateLobbyWithRelay(string lobbyName, int maxPlayers, bool isPrivate,
+        LobbyManager.GameMode gameMode)
     {
-        Player player = new Player(AuthenticationService.Instance.PlayerId, null,
-            new Dictionary<string, PlayerDataObject>
-            {
-                { KEY_PLAYER_NAME, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, playerName) },
-                {
-                    KEY_PLAYER_CHARACTER,
-                    new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, ClassType.Speedy.ToString())
-                },
-                {
-                    KEY_PLAYER_READY, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, "true")
-                }
-            });
+        Debug.Log("Creating relay...");
+        string relayCode = await RelayManager.instance.CreateRelay();
+        if (string.IsNullOrEmpty(relayCode))
+        {
+            Debug.LogError("Failed to create relay!");
+            return;
+        }
+
+        Debug.Log("Relay created with code: " + relayCode);
+        Player player = GetPlayer();
 
         CreateLobbyOptions options = new CreateLobbyOptions
         {
@@ -280,18 +279,24 @@ public class LobbyManager : MonoBehaviour
             IsPrivate = isPrivate,
             Data = new Dictionary<string, DataObject>
             {
-                { KEY_GAME_MODE, new DataObject(DataObject.VisibilityOptions.Public, gameMode.ToString()) }
+                { KEY_GAME_MODE, new DataObject(DataObject.VisibilityOptions.Public, gameMode.ToString()) },
+                { keyStartGameRelayCode, new DataObject(DataObject.VisibilityOptions.Member, relayCode) }
             }
         };
 
         Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, maxPlayers, options);
-
         joinedLobby = lobby;
+
+        Debug.Log("Lobby created with name: " + lobby.Name + ", RelayCode: " + relayCode);
 
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
 
-        Debug.Log("Created Lobby " + lobby.Name);
+        NetworkManager.Singleton.StartHost();
+        Debug.Log("You are now the Host!");
+        
+        SetPlayerReady(true);
     }
+
 
     public async void RefreshLobbyList()
     {
@@ -339,6 +344,13 @@ public class LobbyManager : MonoBehaviour
 
         joinedLobby = lobby;
 
+        if (lobby.Data != null && lobby.Data.ContainsKey("StartGameRelayCode"))
+        {
+            string relayCode = lobby.Data["StartGameRelayCode"].Value;
+            RelayManager.instance.JoinRelay(relayCode);
+        }
+
+
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
     }
 
@@ -351,7 +363,20 @@ public class LobbyManager : MonoBehaviour
             Player = player
         });
 
-        OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
+        Debug.Log("Joined lobby: " + lobby.Name);
+
+        OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
+
+        if (lobby.Data != null && lobby.Data.ContainsKey(keyStartGameRelayCode))
+        {
+            string relayCode = lobby.Data[keyStartGameRelayCode].Value;
+            Debug.Log("Connecting to relay with code: " + relayCode);
+            RelayManager.instance.JoinRelay(relayCode);
+        }
+        else
+        {
+            Debug.LogError("No Relay Code found in lobby data!");
+        }
     }
 
     public async void UpdatePlayerName(string playerName)
@@ -442,9 +467,20 @@ public class LobbyManager : MonoBehaviour
             try
             {
                 await LobbyService.Instance.RemovePlayerAsync(joinedLobby.Id, AuthenticationService.Instance.PlayerId);
+                Debug.Log("Left the lobby: " + joinedLobby.Name);
+
+                if (NetworkManager.Singleton.IsHost)
+                {
+                    Debug.Log("Stopping Host...");
+                    NetworkManager.Singleton.Shutdown();
+                }
+                else if (NetworkManager.Singleton.IsClient)
+                {
+                    Debug.Log("Stopping Client...");
+                    NetworkManager.Singleton.Shutdown();
+                }
 
                 joinedLobby = null;
-
                 OnLeftLobby?.Invoke(this, EventArgs.Empty);
             }
             catch (LobbyServiceException e)
@@ -490,37 +526,6 @@ public class LobbyManager : MonoBehaviour
         catch (LobbyServiceException e)
         {
             Debug.Log(e);
-        }
-    }
-
-    [ContextMenu("Start Game")]
-    public async void StartGame()
-    {
-        NetworkManager.Singleton.StartHost();
-
-        if (IsLobbyHost())
-        {
-            try
-            {
-                Debug.Log("Start Game");
-
-                string relayCode = await RelayManager.instance.CreateRelay();
-
-                Lobby lobby = await LobbyService.Instance.UpdateLobbyAsync(joinedLobby.Id, new UpdateLobbyOptions()
-                {
-                    Data = new Dictionary<string, DataObject>()
-                    {
-                        { keyStartGameRelayCode, new DataObject(DataObject.VisibilityOptions.Member, relayCode) }
-                    }
-                });
-
-
-                joinedLobby = lobby;
-            }
-            catch (LobbyServiceException e)
-            {
-                Debug.Log(e);
-            }
         }
     }
 }

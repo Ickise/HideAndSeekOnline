@@ -51,7 +51,6 @@ public class LobbyUI : MonoBehaviour
         startGameButton.onClick.AddListener(() =>
         {
             lobbyUIObject.SetActive(false);
-            LobbyManager.Instance.StartGame();
             gameManagerNetwork.StartGame();
         });
 

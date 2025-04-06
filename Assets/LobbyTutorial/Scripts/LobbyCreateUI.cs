@@ -27,7 +27,7 @@ public class LobbyCreateUI : MonoBehaviour
 
         createButton.onClick.AddListener(() =>
         {
-            LobbyManager.Instance.CreateLobby(
+            LobbyManager.Instance.CreateLobbyWithRelay(
                 lobbyName,
                 maxPlayers,
                 isPrivate,

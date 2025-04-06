@@ -196,6 +196,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   inputReader: {fileID: 11400000, guid: 6610aa9de0959ba41926b11ba6700734, type: 2}
+  networkManager: {fileID: 0}
 --- !u!114 &150254870
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454,13 +455,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 184988607}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dbb62de5001428347a6126824bb554e4, type: 3}
+  m_Script: {fileID: 11500000, guid: a14259dc4bfdeef4db5654c97251127d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lobbyCodeTextField: {fileID: 1191765182}
-  playerNameTextField: {fileID: 1722331079}
-  startGameButtonTransform: {fileID: 1680088235}
-  maxPlayerNumber: 4
 --- !u!1 &187193200
 GameObject:
   m_ObjectHideFlags: 0
@@ -4538,9 +4535,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30595511a5dd5e442a5c472d1cbf0b60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hostButton: {fileID: 2029507713}
-  serverButton: {fileID: 1876227104}
-  clientButton: {fileID: 1952639061}
 --- !u!1 &1404291681
 GameObject:
   m_ObjectHideFlags: 0

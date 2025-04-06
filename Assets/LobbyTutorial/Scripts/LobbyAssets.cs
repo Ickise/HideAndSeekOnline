@@ -1,31 +1,24 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
-public class LobbyAssets : MonoBehaviour {
-
-
-
+public class LobbyAssets : MonoBehaviour
+{
     public static LobbyAssets Instance { get; private set; }
 
+    [SerializeField] private Sprite speedySprite;
+    [SerializeField] private Sprite invisibilitySprite;
 
-    [SerializeField] private Sprite marineSprite;
-    [SerializeField] private Sprite ninjaSprite;
-    [SerializeField] private Sprite zombieSprite;
-
-
-    private void Awake() {
+    private void Awake()
+    {
         Instance = this;
     }
 
-    public Sprite GetSprite(LobbyManager.PlayerCharacter playerCharacter) {
-        switch (playerCharacter) {
+    public Sprite GetSprite(ClassType playerCharacter)
+    {
+        switch (playerCharacter)
+        {
             default:
-            case LobbyManager.PlayerCharacter.Marine:   return marineSprite;
-            case LobbyManager.PlayerCharacter.Ninja:    return ninjaSprite;
-            case LobbyManager.PlayerCharacter.Zombie:   return zombieSprite;
+            case ClassType.Speedy: return speedySprite;
+            case ClassType.Invisibility: return invisibilitySprite;
         }
     }
-
 }

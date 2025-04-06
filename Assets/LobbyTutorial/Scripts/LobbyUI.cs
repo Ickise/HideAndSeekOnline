@@ -13,13 +13,12 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI lobbyNameText;
     [SerializeField] private TextMeshProUGUI playerCountText;
     [SerializeField] private TextMeshProUGUI gameModeText;
-    [SerializeField] private Button changeMarineButton;
-    [SerializeField] private Button changeNinjaButton;
-    [SerializeField] private Button changeZombieButton;
     [SerializeField] private Button leaveLobbyButton;
     [SerializeField] private Button changeGameModeButton;
     [SerializeField] private Button readyButton;
     [SerializeField] private Button startGameButton;
+    [SerializeField] private Button chooseSpeedyButton;
+    [SerializeField] private Button chooseInvisibilityButton;
 
     private void Awake()
     {
@@ -27,17 +26,18 @@ public class LobbyUI : MonoBehaviour
 
         playerSingleTemplate.gameObject.SetActive(false);
 
-        changeMarineButton.onClick.AddListener(() =>
+        chooseSpeedyButton.onClick.AddListener(() =>
         {
-            LobbyManager.Instance.UpdatePlayerCharacter(LobbyManager.PlayerCharacter.Marine);
+            LobbyManager.Instance.UpdatePlayerCharacter(ClassType.Speedy);
+            LobbyManager.Instance.UpdatePlayerClass(ClassType.Speedy);
+            Debug.Log("set speedy");
         });
-        changeNinjaButton.onClick.AddListener(() =>
+        chooseInvisibilityButton.onClick.AddListener(() =>
         {
-            LobbyManager.Instance.UpdatePlayerCharacter(LobbyManager.PlayerCharacter.Ninja);
-        });
-        changeZombieButton.onClick.AddListener(() =>
-        {
-            LobbyManager.Instance.UpdatePlayerCharacter(LobbyManager.PlayerCharacter.Zombie);
+            LobbyManager.Instance.UpdatePlayerCharacter(ClassType.Invisibility);
+            LobbyManager.Instance.UpdatePlayerClass(ClassType.Invisibility);
+            Debug.Log("set Invisibility");
+
         });
 
         readyButton.onClick.AddListener(() =>
@@ -130,6 +130,8 @@ public class LobbyUI : MonoBehaviour
 
     private void ClearLobby()
     {
+        readyButton.interactable = true;
+        
         foreach (Transform child in container)
         {
             if (child == playerSingleTemplate) continue;

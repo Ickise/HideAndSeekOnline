@@ -15,6 +15,7 @@ public class LobbyManager : MonoBehaviour
     public const string KEY_PLAYER_CHARACTER = "Character";
     public const string KEY_GAME_MODE = "GameMode";
     public const string KEY_PLAYER_READY = "PlayerReady";
+    public const string KEY_PLAYER_CLASS = "PlayerClass";
     string keyStartGameRelayCode = "StartGameRelayCode";
 
     public event EventHandler OnLeftLobby;
@@ -35,26 +36,17 @@ public class LobbyManager : MonoBehaviour
     {
         public List<Lobby> lobbyList;
     }
-
+    
     public enum GameMode
     {
         HideAndSeek
     }
-
-    public enum PlayerCharacter
-    {
-        Marine,
-        Ninja,
-        Zombie
-    }
-
 
     private float heartbeatTimer;
     private float lobbyPollTimer;
     private float refreshLobbyListTimer = 5f;
     private Lobby joinedLobby;
     private string playerName;
-
 
     private void Awake()
     {
@@ -85,6 +77,37 @@ public class LobbyManager : MonoBehaviour
         };
 
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
+    }
+
+    public async void UpdatePlayerClass(ClassType classType)
+    {
+        if (joinedLobby != null)
+        {
+            try
+            {
+                UpdatePlayerOptions options = new UpdatePlayerOptions
+                {
+                    Data = new Dictionary<string, PlayerDataObject>
+                    {
+                        {
+                            KEY_PLAYER_CLASS, new PlayerDataObject(
+                                PlayerDataObject.VisibilityOptions.Public,
+                                classType.ToString())
+                        }
+                    }
+                };
+
+                string playerId = AuthenticationService.Instance.PlayerId;
+                Lobby lobby = await LobbyService.Instance.UpdatePlayerAsync(joinedLobby.Id, playerId, options);
+                joinedLobby = lobby;
+
+                OnJoinedLobbyUpdate?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
+            }
+            catch (LobbyServiceException e)
+            {
+                Debug.Log(e);
+            }
+        }
     }
 
     private void HandleRefreshLobbyList()
@@ -178,7 +201,7 @@ public class LobbyManager : MonoBehaviour
             { KEY_PLAYER_NAME, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, playerName) },
             {
                 KEY_PLAYER_CHARACTER,
-                new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, PlayerCharacter.Marine.ToString())
+                new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, ClassType.Speedy.ToString())
             },
             { KEY_PLAYER_READY, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, "false") }
         });
@@ -244,7 +267,7 @@ public class LobbyManager : MonoBehaviour
                 { KEY_PLAYER_NAME, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, playerName) },
                 {
                     KEY_PLAYER_CHARACTER,
-                    new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, PlayerCharacter.Marine.ToString())
+                    new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, ClassType.Speedy.ToString())
                 },
                 {
                     KEY_PLAYER_READY, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, "true")
@@ -364,7 +387,7 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    public async void UpdatePlayerCharacter(PlayerCharacter playerCharacter)
+    public async void UpdatePlayerCharacter(ClassType playerCharacter)
     {
         if (joinedLobby != null)
         {

@@ -1,5 +1,5 @@
 public enum ClassType
 {
-    SpeedBoost,
+    Speedy,
     Invisibility
 }

@@ -1,4 +1,6 @@
+using System;
 using Unity.Netcode;
+using Unity.Services.Authentication;
 using UnityEngine;
 
 public class PlayerNetwork : NetworkBehaviour
@@ -18,7 +20,7 @@ public class PlayerNetwork : NetworkBehaviour
 
     private GameManagerNetwork gameManagerNetwork;
     
-    private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.SpeedBoost);
+    private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
 
     private void Start()
@@ -42,15 +44,23 @@ public class PlayerNetwork : NetworkBehaviour
     {
         if (IsOwner)
         {
+            string playerId = AuthenticationService.Instance.PlayerId;
+            var player = LobbyManager.Instance.GetJoinedLobby().Players.Find(p => p.Id == playerId);
+
+            if (player != null && player.Data.TryGetValue(LobbyManager.KEY_PLAYER_CLASS, out var classData))
+            {
+                if (Enum.TryParse(classData.Value, out ClassType classType))
+                {
+                    SelectClassServerRpc(classType);
+                }
+            }
+
             gameManagerNetwork.RegisterPlayer(this);
-            SelectClassServerRpc(ClassType.SpeedBoost); // Par défaut
         }
-        else
-        {
-            ApplyClassServerRpc(selectedClass.Value);
-        }
+
         selectedClass.OnValueChanged += (oldValue, newValue) => ApplyClassServerRpc(newValue);
     }
+
 
     [ServerRpc]
     private void SelectClassServerRpc(ClassType newClass)
@@ -63,7 +73,7 @@ public class PlayerNetwork : NetworkBehaviour
     {
         switch (classType)
         {
-            case ClassType.SpeedBoost:
+            case ClassType.Speedy:
                 playerClass = new SpeedBoostClass(speedSkin, this);
                 break;
             case ClassType.Invisibility:

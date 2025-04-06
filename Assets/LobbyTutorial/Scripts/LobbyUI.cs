@@ -18,6 +18,8 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] private Button changeZombieButton;
     [SerializeField] private Button leaveLobbyButton;
     [SerializeField] private Button changeGameModeButton;
+    [SerializeField] private Button readyButton;
+    [SerializeField] private Button startGameButton;
 
     private void Awake()
     {
@@ -36,6 +38,12 @@ public class LobbyUI : MonoBehaviour
         changeZombieButton.onClick.AddListener(() =>
         {
             LobbyManager.Instance.UpdatePlayerCharacter(LobbyManager.PlayerCharacter.Zombie);
+        });
+
+        readyButton.onClick.AddListener(() =>
+        {
+            LobbyManager.Instance.SetPlayerReady(true);
+            readyButton.interactable = false;
         });
 
         leaveLobbyButton.onClick.AddListener(() => { LobbyManager.Instance.LeaveLobby(); });
@@ -86,6 +94,29 @@ public class LobbyUI : MonoBehaviour
             );
 
             lobbyPlayerSingleUI.UpdatePlayer(player);
+        }
+
+        bool isHost = LobbyManager.Instance.IsLobbyHost();
+
+        readyButton.gameObject.SetActive(!isHost);
+
+        startGameButton.gameObject.SetActive(isHost);
+
+        if (isHost)
+        {
+            bool allReady = true;
+
+            foreach (var player in lobby.Players)
+            {
+                if (!player.Data.TryGetValue(LobbyManager.KEY_PLAYER_READY, out var readyData) ||
+                    readyData.Value != "true")
+                {
+                    allReady = false;
+                    break;
+                }
+            }
+
+            startGameButton.interactable = allReady;
         }
 
         changeGameModeButton.gameObject.SetActive(LobbyManager.Instance.IsLobbyHost());

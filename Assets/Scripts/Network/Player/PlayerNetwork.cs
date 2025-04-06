@@ -47,9 +47,9 @@ public class PlayerNetwork : NetworkBehaviour
         }
         else
         {
-            ApplyClass(selectedClass.Value);
+            ApplyClassServerRpc(selectedClass.Value);
         }
-        selectedClass.OnValueChanged += (oldValue, newValue) => ApplyClass(newValue);
+        selectedClass.OnValueChanged += (oldValue, newValue) => ApplyClassServerRpc(newValue);
     }
 
     [ServerRpc]
@@ -59,7 +59,7 @@ public class PlayerNetwork : NetworkBehaviour
     }
 
     [ServerRpc]
-    private void ApplyClass(ClassType classType)
+    private void ApplyClassServerRpc(ClassType classType)
     {
         switch (classType)
         {

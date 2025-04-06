@@ -13,12 +13,14 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI lobbyNameText;
     [SerializeField] private TextMeshProUGUI playerCountText;
     [SerializeField] private TextMeshProUGUI gameModeText;
+    [SerializeField] private GameObject lobbyUIObject;
     [SerializeField] private Button leaveLobbyButton;
     [SerializeField] private Button changeGameModeButton;
     [SerializeField] private Button readyButton;
     [SerializeField] private Button startGameButton;
     [SerializeField] private Button chooseSpeedyButton;
     [SerializeField] private Button chooseInvisibilityButton;
+    [SerializeField] private GameManagerNetwork gameManagerNetwork;
 
     private void Awake()
     {
@@ -44,6 +46,13 @@ public class LobbyUI : MonoBehaviour
         {
             LobbyManager.Instance.SetPlayerReady(true);
             readyButton.interactable = false;
+        });
+        
+        startGameButton.onClick.AddListener(() =>
+        {
+            lobbyUIObject.SetActive(false);
+            LobbyManager.Instance.StartGame();
+            gameManagerNetwork.StartGame();
         });
 
         leaveLobbyButton.onClick.AddListener(() => { LobbyManager.Instance.LeaveLobby(); });

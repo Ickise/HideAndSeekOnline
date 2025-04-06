@@ -1,4 +1,3 @@
-using System;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -59,6 +58,7 @@ public class PlayerNetwork : NetworkBehaviour
         selectedClass.Value = newClass;
     }
 
+    [ServerRpc]
     private void ApplyClass(ClassType classType)
     {
         switch (classType)

@@ -15,9 +15,9 @@ public class LobbyManager : MonoBehaviour
     public const string KEY_PLAYER_CHARACTER = "Character";
     public const string KEY_GAME_MODE = "GameMode";
     string keyStartGameRelayCode = "StartGameRelayCode";
-    
-    public event EventHandler OnLeftLobby;
 
+    public event EventHandler OnLeftLobby;
+    
     public event EventHandler<LobbyEventArgs> OnJoinedLobby;
     public event EventHandler<LobbyEventArgs> OnJoinedLobbyUpdate;
     public event EventHandler<LobbyEventArgs> OnKickedFromLobby;
@@ -193,7 +193,8 @@ public class LobbyManager : MonoBehaviour
             {
                 default:
                 case GameMode.HideAndSeek:
-                    gameMode = GameMode.HideAndSeek; // Pour switch il faut mettre l'enum suivant, étant donné que je n'ai que 1 mode de jeu, je remets le même.
+                    gameMode = GameMode
+                        .HideAndSeek; // Pour switch il faut mettre l'enum suivant, étant donné que je n'ai que 1 mode de jeu, je remets le même.
                     break;
             }
 
@@ -423,7 +424,7 @@ public class LobbyManager : MonoBehaviour
             Debug.Log(e);
         }
     }
-    
+
     [ContextMenu("Start Game")]
     public async void StartGame()
     {

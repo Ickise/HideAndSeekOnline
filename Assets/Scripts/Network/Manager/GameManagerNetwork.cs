@@ -66,6 +66,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         if (IsServer)
         {
             players.Add(player);
+            player.ForceApplyClassServerRpc();
         }
     }
 

@@ -78,6 +78,27 @@ public class LobbyManager : MonoBehaviour
 
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
+    
+    public ClassType GetLocalPlayerClass()
+    {
+        if (joinedLobby == null) return ClassType.Speedy;
+
+        string playerId = AuthenticationService.Instance.PlayerId;
+
+        foreach (var player in joinedLobby.Players)
+        {
+            if (player.Id == playerId && player.Data.ContainsKey(KEY_PLAYER_CLASS))
+            {
+                if (Enum.TryParse(player.Data[KEY_PLAYER_CLASS].Value, out ClassType classType))
+                {
+                    return classType;
+                }
+            }
+        }
+
+        return ClassType.Speedy;
+    }
+
 
     public async void UpdatePlayerClass(ClassType classType)
     {
@@ -290,7 +311,6 @@ public class LobbyManager : MonoBehaviour
         Debug.Log("Lobby created with name: " + lobby.Name + ", RelayCode: " + relayCode);
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
 
-        NetworkManager.Singleton.StartHost();
         Debug.Log("You are now the Host!");
 
         SetPlayerReady(true);

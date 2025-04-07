@@ -20,6 +20,7 @@ public class PlayerNetwork : NetworkBehaviour
 
     private GameManagerNetwork gameManagerNetwork;
     
+    private NetworkVariable<ClassType> networkClass = new NetworkVariable<ClassType>();
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
 
@@ -42,35 +43,59 @@ public class PlayerNetwork : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        base.OnNetworkSpawn();
+
         if (IsOwner)
         {
-            string playerId = AuthenticationService.Instance.PlayerId;
-            var player = LobbyManager.Instance.GetJoinedLobby().Players.Find(p => p.Id == playerId);
-
-            if (player != null && player.Data.TryGetValue(LobbyManager.KEY_PLAYER_CLASS, out var classData))
-            {
-                if (Enum.TryParse(classData.Value, out ClassType classType))
-                {
-                    SelectClassServerRpc(classType);
-                }
-            }
-
+            ClassType chosenClass = LobbyManager.Instance.GetLocalPlayerClass();
+            Debug.Log($"Class from lobby: {chosenClass}");
+            
             gameManagerNetwork.RegisterPlayer(this);
+
+            SelectClassServerRpc(chosenClass);
+        }
+    }
+    
+    public void SetCharacterClass(ClassType classType)
+    {
+        if (IsServer)
+        {
+            networkClass.Value = classType;
+        }
+        else
+        {
+            SubmitClassServerRpc(classType);
         }
 
-        selectedClass.OnValueChanged += (oldValue, newValue) => ApplyClassServerRpc(newValue);
+        // Appliquer les effets visuels / stats ici
     }
 
+    [ServerRpc]
+    private void SubmitClassServerRpc(ClassType classType)
+    {
+        networkClass.Value = classType;
+        ApplyClassEffectsClientRpc(classType);
+    }
 
+    [ClientRpc]
+    private void ApplyClassEffectsClientRpc(ClassType classType)
+    {
+        // Appliquer effets visuels pour tous les clients
+    }
+
+    
     [ServerRpc]
     private void SelectClassServerRpc(ClassType newClass)
     {
         selectedClass.Value = newClass;
+        ApplyClassServerRpc(newClass); 
     }
 
     [ServerRpc]
     private void ApplyClassServerRpc(ClassType classType)
     {
+        Debug.Log($"[Server] Applying class {classType} to {OwnerClientId}");
+
         switch (classType)
         {
             case ClassType.Speedy:
@@ -83,7 +108,7 @@ public class PlayerNetwork : NetworkBehaviour
 
         ChangeSkin(playerClass.Skin);
     }
-
+    
     protected virtual void Move(Vector3 movement)
     {
         direction = movement;
@@ -115,6 +140,12 @@ public class PlayerNetwork : NetworkBehaviour
     public void SetRole(PlayerRole role)
     {
         playerRole.Value = role;
+    }
+    
+    [ServerRpc]
+    public void ForceApplyClassServerRpc()
+    {
+        ApplyClassServerRpc(selectedClass.Value);
     }
     
     public PlayerRole GetRole()

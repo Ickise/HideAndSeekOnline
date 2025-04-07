@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 public class LobbyUI : MonoBehaviour
 {
-    public static LobbyUI Instance { get; private set; }
+    public static LobbyUI instance { get; private set; }
 
     [SerializeField] private Transform playerSingleTemplate;
     [SerializeField] private Transform container;
@@ -25,28 +25,41 @@ public class LobbyUI : MonoBehaviour
 
     private void Awake()
     {
-        Instance = this;
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
 
         playerSingleTemplate.gameObject.SetActive(false);
+        InitializeButtons();
+    }
 
+    private void InitializeButtons()
+    {
         chooseSpeedyButton.onClick.AddListener(() =>
         {
-            LobbyManager.Instance.UpdatePlayerClass(ClassType.Speedy);
-            Debug.Log("set speedy");
+            LobbyManager.instance.UpdatePlayerClass(ClassType.Speedy);
         });
         chooseInvisibilityButton.onClick.AddListener(() =>
         {
-            LobbyManager.Instance.UpdatePlayerClass(ClassType.Invisibility);
-            Debug.Log("set Invisibility");
-
+            LobbyManager.instance.UpdatePlayerClass(ClassType.Invisibility);
         });
 
         readyButton.onClick.AddListener(() =>
         {
-            LobbyManager.Instance.SetPlayerReady(true);
+            LobbyManager.instance.SetPlayerReady(true);
             readyButton.interactable = false;
         });
-        
+
         startGameButton.onClick.AddListener(() =>
         {
             lobbyUIObject.SetActive(false);
@@ -54,18 +67,23 @@ public class LobbyUI : MonoBehaviour
             gameManagerNetwork.StartGame();
         });
 
-        leaveLobbyButton.onClick.AddListener(() => { LobbyManager.Instance.LeaveLobby(); });
+        leaveLobbyButton.onClick.AddListener(() => { LobbyManager.instance.LeaveLobby(); });
 
-        changeGameModeButton.onClick.AddListener(() => { LobbyManager.Instance.ChangeGameMode(); });
+        changeGameModeButton.onClick.AddListener(() => { LobbyManager.instance.ChangeGameMode(); });
     }
 
     private void Start()
     {
-        LobbyManager.Instance.OnJoinedLobby += UpdateLobby_Event;
-        LobbyManager.Instance.OnJoinedLobbyUpdate += UpdateLobby_Event;
-        LobbyManager.Instance.OnLobbyGameModeChanged += UpdateLobby_Event;
-        LobbyManager.Instance.OnLeftLobby += LobbyManager_OnLeftLobby;
-        LobbyManager.Instance.OnKickedFromLobby += LobbyManager_OnLeftLobby;
+        InitializeEvents();
+    }
+
+    private void InitializeEvents()
+    {
+        LobbyManager.instance.OnJoinedLobby += UpdateLobby_Event;
+        LobbyManager.instance.OnJoinedLobbyUpdate += UpdateLobby_Event;
+        LobbyManager.instance.OnLobbyGameModeChanged += UpdateLobby_Event;
+        LobbyManager.instance.OnLeftLobby += LobbyManager_OnLeftLobby;
+        LobbyManager.instance.OnKickedFromLobby += LobbyManager_OnLeftLobby;
 
         Hide();
     }
@@ -83,7 +101,7 @@ public class LobbyUI : MonoBehaviour
 
     private void UpdateLobby()
     {
-        UpdateLobby(LobbyManager.Instance.GetJoinedLobby());
+        UpdateLobby(LobbyManager.instance.GetJoinedLobby());
     }
 
     private void UpdateLobby(Lobby lobby)
@@ -97,14 +115,14 @@ public class LobbyUI : MonoBehaviour
             LobbyPlayerSingleUI lobbyPlayerSingleUI = playerSingleTransform.GetComponent<LobbyPlayerSingleUI>();
 
             lobbyPlayerSingleUI.SetKickPlayerButtonVisible(
-                LobbyManager.Instance.IsLobbyHost() &&
+                LobbyManager.instance.IsLobbyHost() &&
                 player.Id != AuthenticationService.Instance.PlayerId // Don't allow kick self
             );
 
             lobbyPlayerSingleUI.UpdatePlayer(player);
         }
 
-        bool isHost = LobbyManager.Instance.IsLobbyHost();
+        bool isHost = LobbyManager.instance.IsLobbyHost();
 
         readyButton.gameObject.SetActive(!isHost);
 
@@ -127,7 +145,7 @@ public class LobbyUI : MonoBehaviour
             startGameButton.interactable = allReady;
         }
 
-        changeGameModeButton.gameObject.SetActive(LobbyManager.Instance.IsLobbyHost());
+        changeGameModeButton.gameObject.SetActive(LobbyManager.instance.IsLobbyHost());
 
         lobbyNameText.text = lobby.Name;
         playerCountText.text = lobby.Players.Count + "/" + lobby.MaxPlayers;
@@ -139,7 +157,7 @@ public class LobbyUI : MonoBehaviour
     private void ClearLobby()
     {
         readyButton.interactable = true;
-        
+
         foreach (Transform child in container)
         {
             if (child == playerSingleTemplate) continue;

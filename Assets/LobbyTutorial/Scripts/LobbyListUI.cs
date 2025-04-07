@@ -28,10 +28,10 @@ public class LobbyListUI : MonoBehaviour {
     }
 
     private void Start() {
-        LobbyManager.Instance.OnLobbyListChanged += LobbyManager_OnLobbyListChanged;
-        LobbyManager.Instance.OnJoinedLobby += LobbyManager_OnJoinedLobby;
-        LobbyManager.Instance.OnLeftLobby += LobbyManager_OnLeftLobby;
-        LobbyManager.Instance.OnKickedFromLobby += LobbyManager_OnKickedFromLobby;
+        LobbyManager.instance.OnLobbyListChanged += LobbyManager_OnLobbyListChanged;
+        LobbyManager.instance.OnJoinedLobby += LobbyManager_OnJoinedLobby;
+        LobbyManager.instance.OnLeftLobby += LobbyManager_OnLeftLobby;
+        LobbyManager.instance.OnKickedFromLobby += LobbyManager_OnKickedFromLobby;
     }
 
     private void LobbyManager_OnKickedFromLobby(object sender, LobbyManager.LobbyEventArgs e) {
@@ -66,7 +66,7 @@ public class LobbyListUI : MonoBehaviour {
     }
 
     private void RefreshButtonClick() {
-        LobbyManager.Instance.RefreshLobbyList();
+        LobbyManager.instance.RefreshLobbyList();
     }
 
     private void CreateLobbyButtonClick() {

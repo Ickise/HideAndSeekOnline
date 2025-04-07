@@ -13,7 +13,7 @@ public class LobbyListSingleUI : MonoBehaviour
 
     private void Awake()
     {
-        GetComponent<Button>().onClick.AddListener(() => { LobbyManager.Instance.JoinLobby(selectedLobby); });
+        GetComponent<Button>().onClick.AddListener(() => { LobbyManager.instance.JoinLobby(selectedLobby); });
     }
 
     public void UpdateLobby(Lobby lobby)

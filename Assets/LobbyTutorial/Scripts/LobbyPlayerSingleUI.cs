@@ -46,7 +46,7 @@ public class LobbyPlayerSingleUI : MonoBehaviour
     {
         if (player != null)
         {
-            LobbyManager.Instance.KickPlayer(player.Id);
+            LobbyManager.instance.KickPlayer(player.Id);
         }
     }
 }

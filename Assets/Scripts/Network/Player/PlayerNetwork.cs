@@ -45,7 +45,7 @@ public class PlayerNetwork : NetworkBehaviour
 
         if (IsOwner)
         {
-            ClassType chosenClass = LobbyManager.Instance.GetLocalPlayerClass();
+            ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
 
             SelectClassServerRpc(chosenClass);
             gameManagerNetwork.RegisterPlayer(this);

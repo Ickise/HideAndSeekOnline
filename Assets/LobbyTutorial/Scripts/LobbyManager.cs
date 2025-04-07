@@ -9,7 +9,7 @@ using UnityEngine;
 
 public class LobbyManager : MonoBehaviour
 {
-    public static LobbyManager Instance { get; private set; }
+    public static LobbyManager instance { get; private set; }
 
     public const string KEY_PLAYER_NAME = "PlayerName";
     public const string KEY_PLAYER_CHARACTER = "Character";
@@ -50,7 +50,19 @@ public class LobbyManager : MonoBehaviour
 
     private void Awake()
     {
-        Instance = this;
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void Update()
@@ -78,7 +90,7 @@ public class LobbyManager : MonoBehaviour
 
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
-    
+
     public ClassType GetLocalPlayerClass()
     {
         if (joinedLobby == null) return ClassType.Speedy;
@@ -308,6 +320,8 @@ public class LobbyManager : MonoBehaviour
         Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, maxPlayers, options);
         joinedLobby = lobby;
 
+        UpdatePlayerClass(ClassType.Speedy);
+
         Debug.Log("Lobby created with name: " + lobby.Name + ", RelayCode: " + relayCode);
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
 
@@ -391,6 +405,7 @@ public class LobbyManager : MonoBehaviour
             string relayCode = joinedLobby.Data[keyStartGameRelayCode].Value;
             Debug.Log("Connecting to relay with code: " + relayCode);
             RelayManager.instance.JoinRelay(relayCode);
+            UpdatePlayerClass(ClassType.Speedy);
         }
         else
         {

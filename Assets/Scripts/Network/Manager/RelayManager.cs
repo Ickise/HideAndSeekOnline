@@ -37,20 +37,9 @@ public class RelayManager : MonoBehaviour
         {
             // on mets 3 car on veut 3 clients l'host inclus de base donc on aura bien 4 joueur
             Allocation allocation = await RelayService.Instance.CreateAllocationAsync(3);
-
             string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-
             Debug.Log("Join Code: " + joinCode);
 
-            // NetworkManager.Singleton.GetComponent<UnityTransport>().SetHostRelayData(
-            //     allocation.RelayServer.IpV4,
-            //     (ushort)allocation.RelayServer.Port,
-            //     allocation.AllocationIdBytes,
-            //     allocation.Key,
-            //     allocation.ConnectionData
-            // );
-
-            // RelayServerData relayServerData = new(allocation, "dtls");
             RelayServerData relayServerData = AllocationUtils.ToRelayServerData(allocation, "dtls");
             NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
@@ -63,31 +52,14 @@ public class RelayManager : MonoBehaviour
         }
     }
 
-    [SerializeField] TMP_InputField joinCodeTextField;
-
-    public void JoinRelayButton()
-    {
-        JoinRelay(joinCodeTextField.text);
-    }
-
-
     public async void JoinRelay(string joinCode)
     {
         try
         {
             Debug.Log("Joining Relay with " + joinCode);
             JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(joinCode);
-
-            // NetworkManager.Singleton.GetComponent<UnityTransport>().SetClientRelayData(
-            //     joinAllocation.RelayServer.IpV4,
-            //     (ushort)joinAllocation.RelayServer.Port,
-            //     joinAllocation.AllocationIdBytes,
-            //     joinAllocation.Key,
-            //     joinAllocation.ConnectionData,
-            //     joinAllocation.HostConnectionData
-            // );
-
-            // RelayServerData relayServerData = new(joinAllocation, "dtls");
+            Debug.Log("Successfully joined relay");
+            
             RelayServerData relayServerData = AllocationUtils.ToRelayServerData(joinAllocation, "dtls");
             NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 

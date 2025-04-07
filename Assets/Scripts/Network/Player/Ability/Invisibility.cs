@@ -23,7 +23,6 @@ public class Invisibility : IAbility
 
         yield return new WaitForSeconds(duration);
 
-        // Remove invisibility effect
         Debug.Log("Player is now visible");
         player.SetInvisible(false);
     }

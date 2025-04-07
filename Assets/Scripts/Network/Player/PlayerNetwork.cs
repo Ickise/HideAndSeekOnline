@@ -201,4 +201,15 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
         }
     }
 
+    public void SetInvisible(bool isInvisible)
+    {
+        if (isInvisible)
+        {
+            meshRenderer.enabled = false;
+        }
+        else
+        {
+            meshRenderer.enabled = true;
+        }
+    }
 }

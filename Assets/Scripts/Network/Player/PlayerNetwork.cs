@@ -1,6 +1,4 @@
-using System;
 using Unity.Netcode;
-using Unity.Services.Authentication;
 using UnityEngine;
 
 public class PlayerNetwork : NetworkBehaviour
@@ -49,10 +47,19 @@ public class PlayerNetwork : NetworkBehaviour
         {
             ClassType chosenClass = LobbyManager.Instance.GetLocalPlayerClass();
             Debug.Log($"Class from lobby: {chosenClass}");
-            
+            switch (chosenClass)
+            {
+                case ClassType.Speedy:
+                    playerClass = new SpeedBoostClass(speedSkin, this);
+                    break;
+                case ClassType.Invisibility:
+                    playerClass = new InvisibilityClass(invisibilitySkin, this);
+                    break;
+            }
             gameManagerNetwork.RegisterPlayer(this);
 
             SelectClassServerRpc(chosenClass);
+            ChangeSkin(playerClass.Skin);
         }
     }
     
@@ -114,6 +121,7 @@ public class PlayerNetwork : NetworkBehaviour
         direction = movement;
     }
 
+    [ServerRpc]
     protected virtual void ChangeSkin(Material skin)
     {
         meshRenderer.material = skin;

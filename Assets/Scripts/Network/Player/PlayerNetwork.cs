@@ -6,6 +6,7 @@ public class PlayerNetwork : NetworkBehaviour
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private Material speedSkin;
     [SerializeField] private Material seekerSkin;
+    [SerializeField] private Material hiderSkin;
     [SerializeField] private Material invisibilitySkin;
     [SerializeField] private MeshRenderer meshRenderer;
 
@@ -58,19 +59,17 @@ public class PlayerNetwork : NetworkBehaviour
                 Debug.LogError("GameManagerNetwork is null in OnNetworkSpawn");
             }
         }
+        else
+        {
+            ForceApplyClassServerRpc();
+        }
     }
 
     public void UpdateAppearance()
     {
-        if (playerClass == null)
-        {
-            Debug.LogError("PlayerClass is null in UpdateAppearance");
-            return;
-        }
-
         if (playerRole.Value == PlayerRole.Hider)
         {
-            meshRenderer.material = playerClass.Skin;
+            meshRenderer.material = hiderSkin;
         }
         else
         {
@@ -109,7 +108,7 @@ public class PlayerNetwork : NetworkBehaviour
         if (playerClass != null)
         {
             ChangeSkin(playerClass.Skin);
-          //  ApplyClassEffectsClientRpc();
+            ApplyClassEffectsClientRpc(classType);
         }
         else
         {
@@ -118,8 +117,9 @@ public class PlayerNetwork : NetworkBehaviour
     }
 
     [ClientRpc]
-    private void ApplyClassEffectsClientRpc()
+    private void ApplyClassEffectsClientRpc(ClassType classType)
     {
+        Debug.Log($"[Client] ApplyClassEffectsClientRpc called with class {classType}");
         UpdateAppearance();
     }
 
@@ -158,7 +158,7 @@ public class PlayerNetwork : NetworkBehaviour
         playerRole.Value = role;
     }
 
-    [ServerRpc]
+    [ServerRpc(RequireOwnership = false)]
     public void ForceApplyClassServerRpc()
     {
         ApplyClassServerRpc(selectedClass.Value);

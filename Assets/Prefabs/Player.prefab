@@ -112,6 +112,7 @@ MonoBehaviour:
   inputReader: {fileID: 11400000, guid: 6610aa9de0959ba41926b11ba6700734, type: 2}
   speedSkin: {fileID: 2100000, guid: 057ffd3524eda144fa08fc0b9dda3f27, type: 2}
   seekerSkin: {fileID: 2100000, guid: 1a952d056f020574781080979467f54c, type: 2}
+  hiderSkin: {fileID: 2100000, guid: 4df62b180fa14a0418127c87a6195e48, type: 2}
   invisibilitySkin: {fileID: 2100000, guid: d8f323b6f1cfea044a42e57c8a0696b8, type: 2}
   meshRenderer: {fileID: 1248737031955817770}
   baseMoveSpeed: 3

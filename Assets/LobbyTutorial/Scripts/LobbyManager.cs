@@ -47,7 +47,6 @@ public class LobbyManager : MonoBehaviour
     private float refreshLobbyListTimer = 5f;
     private Lobby joinedLobby;
     private string playerName;
-    private string relayCodeClient;
 
     private void Awake()
     {
@@ -264,7 +263,6 @@ public class LobbyManager : MonoBehaviour
     {
         Debug.Log("Creating relay...");
         string relayCode = await RelayManager.instance.CreateRelay();
-        relayCodeClient = relayCode;
 
         if (string.IsNullOrEmpty(relayCode))
         {
@@ -290,7 +288,6 @@ public class LobbyManager : MonoBehaviour
         joinedLobby = lobby;
 
         Debug.Log("Lobby created with name: " + lobby.Name + ", RelayCode: " + relayCode);
-        Debug.Log($"{keyStartGameRelayCode} + this is the relay");
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
 
         NetworkManager.Singleton.StartHost();
@@ -518,7 +515,7 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    public async void UpdateLobbyGameMode(GameMode gameMode)
+    private async void UpdateLobbyGameMode(GameMode gameMode)
     {
         try
         {

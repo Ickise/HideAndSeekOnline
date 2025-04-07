@@ -22,15 +22,16 @@ public class PlayerNetwork : NetworkBehaviour
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
 
-    private void Start()
-    {
-        gameManagerNetwork = GameManagerNetwork.instance;
-    }
-
     private void OnEnable()
     {
         inputReader.Move += Move;
         inputReader.Ability += UseAbility;
+
+        gameManagerNetwork = GameManagerNetwork.instance;
+        if (gameManagerNetwork == null)
+        {
+            Debug.LogError("GameManagerNetwork instance is null!");
+        }
     }
 
     private void OnDisable()
@@ -46,14 +47,27 @@ public class PlayerNetwork : NetworkBehaviour
         if (IsOwner)
         {
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
-
+            Debug.Log($"[Client] Calling SelectClassServerRpc with class {chosenClass}");
             SelectClassServerRpc(chosenClass);
-            gameManagerNetwork.RegisterPlayer(this);
+            if (gameManagerNetwork != null)
+            {
+                gameManagerNetwork.RegisterPlayer(this);
+            }
+            else
+            {
+                Debug.LogError("GameManagerNetwork is null in OnNetworkSpawn");
+            }
         }
     }
 
     public void UpdateAppearance()
     {
+        if (playerClass == null)
+        {
+            Debug.LogError("PlayerClass is null in UpdateAppearance");
+            return;
+        }
+
         if (playerRole.Value == PlayerRole.Hider)
         {
             meshRenderer.material = playerClass.Skin;
@@ -64,36 +78,47 @@ public class PlayerNetwork : NetworkBehaviour
         }
     }
 
-    [ServerRpc]
+    [ServerRpc(RequireOwnership = false)]
     private void SelectClassServerRpc(ClassType newClass)
     {
+        Debug.Log($"[Server] SelectClassServerRpc called with class {newClass}");
         selectedClass.Value = newClass;
         ApplyClassServerRpc(newClass);
     }
 
-    [ServerRpc]
+    [ServerRpc(RequireOwnership = false)]
     private void ApplyClassServerRpc(ClassType classType)
     {
-        if (!IsOwner) return;
-
         Debug.Log($"[Server] Applying class {classType} to {OwnerClientId}");
 
         switch (classType)
         {
             case ClassType.Speedy:
                 playerClass = new SpeedBoostClass(speedSkin, this);
+                Debug.Log("Assigned SpeedBoostClass");
                 break;
             case ClassType.Invisibility:
                 playerClass = new InvisibilityClass(invisibilitySkin, this);
+                Debug.Log("Assigned InvisibilityClass");
+                break;
+            default:
+                Debug.LogError("Unknown class type");
                 break;
         }
 
-        ChangeSkin(playerClass.Skin);
-        ApplyClassEffectsClientRpc(classType);
+        if (playerClass != null)
+        {
+            ChangeSkin(playerClass.Skin);
+          //  ApplyClassEffectsClientRpc();
+        }
+        else
+        {
+            Debug.LogError("Failed to assign playerClass in ApplyClassServerRpc");
+        }
     }
 
     [ClientRpc]
-    private void ApplyClassEffectsClientRpc(ClassType classType)
+    private void ApplyClassEffectsClientRpc()
     {
         UpdateAppearance();
     }
@@ -110,6 +135,8 @@ public class PlayerNetwork : NetworkBehaviour
 
     private void UseAbility()
     {
+        if (!IsOwner) return;
+
         playerClass?.ActivateAbility();
     }
 

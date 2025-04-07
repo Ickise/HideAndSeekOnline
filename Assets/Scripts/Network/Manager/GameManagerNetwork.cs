@@ -30,6 +30,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
         else
         {
+            Debug.LogError("wtf pas d'instance");
             Destroy(gameObject);
         }
     }

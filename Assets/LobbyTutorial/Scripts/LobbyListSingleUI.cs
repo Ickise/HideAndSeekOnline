@@ -9,16 +9,16 @@ public class LobbyListSingleUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI playersText;
     [SerializeField] private TextMeshProUGUI gameModeText;
 
-    private Lobby lobby;
+    private Lobby selectedLobby;
 
     private void Awake()
     {
-        GetComponent<Button>().onClick.AddListener(() => { LobbyManager.Instance.JoinLobby(lobby); });
+        GetComponent<Button>().onClick.AddListener(() => { LobbyManager.Instance.JoinLobby(selectedLobby); });
     }
 
     public void UpdateLobby(Lobby lobby)
     {
-        this.lobby = lobby;
+        selectedLobby = lobby;
 
         lobbyNameText.text = lobby.Name;
         playersText.text = lobby.Players.Count + "/" + lobby.MaxPlayers;

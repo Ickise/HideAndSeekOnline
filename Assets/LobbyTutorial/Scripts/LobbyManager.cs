@@ -47,6 +47,7 @@ public class LobbyManager : MonoBehaviour
     private float refreshLobbyListTimer = 5f;
     private Lobby joinedLobby;
     private string playerName;
+    private string relayCodeClient;
 
     private void Awake()
     {
@@ -263,6 +264,8 @@ public class LobbyManager : MonoBehaviour
     {
         Debug.Log("Creating relay...");
         string relayCode = await RelayManager.instance.CreateRelay();
+        relayCodeClient = relayCode;
+        
         if (string.IsNullOrEmpty(relayCode))
         {
             Debug.LogError("Failed to create relay!");
@@ -287,7 +290,7 @@ public class LobbyManager : MonoBehaviour
         joinedLobby = lobby;
 
         Debug.Log("Lobby created with name: " + lobby.Name + ", RelayCode: " + relayCode);
-
+        Debug.Log($"{keyStartGameRelayCode} + this is the relay");
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
 
         NetworkManager.Singleton.StartHost();
@@ -353,28 +356,28 @@ public class LobbyManager : MonoBehaviour
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
     }
 
-    public async void JoinLobby(Lobby lobby)
+    public async void JoinLobby(Lobby selectedLobby)
     {
         Player player = GetPlayer();
 
-        joinedLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobby.Id, new JoinLobbyByIdOptions
+        joinedLobby = await LobbyService.Instance.JoinLobbyByIdAsync(selectedLobby.Id, new JoinLobbyByIdOptions
         {
             Player = player
         });
 
-        Debug.Log("Joined lobby: " + lobby.Name);
+        Debug.Log("Joined lobby: " + joinedLobby.Name);
 
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
 
-        if (lobby.Data != null && lobby.Data.ContainsKey(keyStartGameRelayCode))
+        if (joinedLobby.Data != null && joinedLobby.Data.ContainsKey(keyStartGameRelayCode))
         {
-            string relayCode = lobby.Data[keyStartGameRelayCode].Value;
+            string relayCode = joinedLobby.Data[keyStartGameRelayCode].Value;
             Debug.Log("Connecting to relay with code: " + relayCode);
             RelayManager.instance.JoinRelay(relayCode);
         }
         else
         {
-            Debug.LogError("No Relay Code found in lobby data!");
+            Debug.LogError("No Relay Code found in joinedLobby data!");
         }
     }
 

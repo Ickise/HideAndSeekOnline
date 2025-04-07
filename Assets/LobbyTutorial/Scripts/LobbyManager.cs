@@ -265,7 +265,7 @@ public class LobbyManager : MonoBehaviour
         Debug.Log("Creating relay...");
         string relayCode = await RelayManager.instance.CreateRelay();
         relayCodeClient = relayCode;
-        
+
         if (string.IsNullOrEmpty(relayCode))
         {
             Debug.LogError("Failed to create relay!");
@@ -498,6 +498,17 @@ public class LobbyManager : MonoBehaviour
         {
             try
             {
+                if (NetworkManager.Singleton.IsHost)
+                {
+                    Debug.Log("Stopping Host...");
+                    NetworkManager.Singleton.Shutdown();
+                }
+                else if (NetworkManager.Singleton.IsClient)
+                {
+                    Debug.Log("Stopping Client...");
+                    NetworkManager.Singleton.Shutdown();
+                }
+
                 await LobbyService.Instance.RemovePlayerAsync(joinedLobby.Id, playerId);
             }
             catch (LobbyServiceException e)

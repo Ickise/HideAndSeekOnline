@@ -115,9 +115,15 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
         if (playerClass != null)
             ChangeSkin(playerClass.Skin);
 
-        UpdateAppearance(); 
+        if (IsOwner)
+        {
+            IAbility ability = playerClass.GetAbility();
+            NetworkManagerUI.instance.AbilityUI.Initialize(ability);
+        }
+
+        UpdateAppearance();
     }
-    
+
     protected virtual void Move(Vector3 movement)
     {
         direction = movement;
@@ -186,7 +192,7 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
 
         transform.position += direction * (baseMoveSpeed * currentSpeedMultiplier * Time.deltaTime);
     }
-    
+
     private PlayerClass CreateClass(ClassType classType)
     {
         switch (classType)

@@ -4,7 +4,7 @@ public abstract class PlayerClass
 {
     public string ClassName { get; protected set; }
     public Material Skin { get; protected set; }
-    private IAbility ability;
+    protected IAbility ability;
 
     protected PlayerClass(string className, Material skin, IAbility ability)
     {
@@ -15,7 +15,9 @@ public abstract class PlayerClass
 
     public void ActivateAbility()
     {
-        Debug.Log("UseAbility called");
-        ability.UseAbility();
+        if (ability.CanUse())
+            ability.UseAbility();
     }
+
+    public IAbility GetAbility() => ability;
 }

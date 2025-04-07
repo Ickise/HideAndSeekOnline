@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class GameManagerNetwork : NetworkBehaviour
+public class GameManagerNetwork : NetworkBehaviour, IUpdate
 {
     public static GameManagerNetwork instance;
 
@@ -18,6 +18,11 @@ public class GameManagerNetwork : NetworkBehaviour
 
     private void Awake()
     {
+        InitializeSingleton();
+    }
+
+    private void InitializeSingleton()
+    {
         if (instance == null)
         {
             instance = this;
@@ -31,11 +36,13 @@ public class GameManagerNetwork : NetworkBehaviour
 
     private void OnEnable()
     {
+        UpdateManager.RegisterUpdate(this);
         inputReader.EnablePlayerInputs();
     }
 
     private void OnDisable()
     {
+        UpdateManager.UnregisterUpdate(this);
         inputReader.DisablePlayerInputs();
     }
 
@@ -48,22 +55,10 @@ public class GameManagerNetwork : NetworkBehaviour
             networkManager.SceneManager.OnLoadComplete += OnSceneLoaded;
         }
     }
-    
+
     public float GetTimer()
     {
         return gameTimer.Value;
-    }
-
-    private void Update()
-    {
-        if (IsServer && gameTimer.Value > 0)
-        {
-            gameTimer.Value -= Time.deltaTime;
-            if (gameTimer.Value <= 0)
-            {
-                EndGame(false);
-            }
-        }
     }
 
     public void RegisterPlayer(PlayerNetwork player)
@@ -110,7 +105,7 @@ public class GameManagerNetwork : NetworkBehaviour
         }
 
         gameTimer.Value = 300f;
-        Debug.Log("SetupGame appelé !");
+        Debug.Log("SetupGame terminé. Le jeu commence");
     }
 
     public void
@@ -149,9 +144,26 @@ public class GameManagerNetwork : NetworkBehaviour
     {
         NetworkManager.Singleton.StartHost();
     }
-    
+
     public void SetClientGame()
     {
         NetworkManager.Singleton.StartClient();
+    }
+
+    private void UpdateTimer()
+    {
+        if (IsServer && gameTimer.Value > 0)
+        {
+            gameTimer.Value -= Time.deltaTime;
+            if (gameTimer.Value <= 0)
+            {
+                EndGame(false);
+            }
+        }
+    }
+
+    public void UpdateTick()
+    {
+        UpdateTimer();
     }
 }

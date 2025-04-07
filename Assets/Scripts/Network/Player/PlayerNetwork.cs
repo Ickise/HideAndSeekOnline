@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
-public class PlayerNetwork : NetworkBehaviour
+public class PlayerNetwork : NetworkBehaviour, IUpdate
 {
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private Material speedSkin;
@@ -25,6 +25,7 @@ public class PlayerNetwork : NetworkBehaviour
 
     private void OnEnable()
     {
+        UpdateManager.RegisterUpdate(this);
         inputReader.Move += Move;
         inputReader.Ability += UseAbility;
 
@@ -37,6 +38,8 @@ public class PlayerNetwork : NetworkBehaviour
 
     private void OnDisable()
     {
+        UpdateManager.UnregisterUpdate(this);
+
         inputReader.Move -= Move;
         inputReader.Ability -= UseAbility;
     }
@@ -90,20 +93,7 @@ public class PlayerNetwork : NetworkBehaviour
     {
         Debug.Log($"[Server] Applying class {classType} to {OwnerClientId}");
 
-        switch (classType)
-        {
-            case ClassType.Speedy:
-                playerClass = new SpeedBoostClass(speedSkin, this);
-                Debug.Log("Assigned SpeedBoostClass");
-                break;
-            case ClassType.Invisibility:
-                playerClass = new InvisibilityClass(invisibilitySkin, this);
-                Debug.Log("Assigned InvisibilityClass");
-                break;
-            default:
-                Debug.LogError("Unknown class type");
-                break;
-        }
+        playerClass = CreateClass(classType);
 
         if (playerClass != null)
         {
@@ -120,9 +110,14 @@ public class PlayerNetwork : NetworkBehaviour
     private void ApplyClassEffectsClientRpc(ClassType classType)
     {
         Debug.Log($"[Client] ApplyClassEffectsClientRpc called with class {classType}");
-        UpdateAppearance();
-    }
 
+        playerClass = CreateClass(classType);
+        if (playerClass != null)
+            ChangeSkin(playerClass.Skin);
+
+        UpdateAppearance(); 
+    }
+    
     protected virtual void Move(Vector3 movement)
     {
         direction = movement;
@@ -137,15 +132,30 @@ public class PlayerNetwork : NetworkBehaviour
     {
         if (!IsOwner) return;
 
-        playerClass?.ActivateAbility();
+        if (playerClass == null)
+        {
+            Debug.LogWarning("[Client] playerClass is null in UseAbility, recreating...");
+            playerClass = CreateClass(selectedClass.Value);
+        }
+
+        Debug.Log("Client: UseAbility called");
+        UseAbilityServerRpc();
     }
 
-    void Update()
-    {
-        if (!IsOwner || direction == Vector3.zero)
-            return;
 
-        transform.position += direction * baseMoveSpeed * currentSpeedMultiplier * Time.deltaTime;
+    [ServerRpc]
+    private void UseAbilityServerRpc()
+    {
+        Debug.Log("Server: UseAbilityServerRpc called");
+        playerClass?.ActivateAbility();
+        UseAbilityClientRpc();
+    }
+
+    [ClientRpc]
+    private void UseAbilityClientRpc()
+    {
+        Debug.Log("Client: UseAbilityClientRpc called");
+        playerClass?.ActivateAbility();
     }
 
     public void SetSpeedMultiplier(float multiplier)
@@ -168,4 +178,27 @@ public class PlayerNetwork : NetworkBehaviour
     {
         return playerRole.Value;
     }
+
+    public void UpdateTick()
+    {
+        if (!IsOwner || direction == Vector3.zero)
+            return;
+
+        transform.position += direction * (baseMoveSpeed * currentSpeedMultiplier * Time.deltaTime);
+    }
+    
+    private PlayerClass CreateClass(ClassType classType)
+    {
+        switch (classType)
+        {
+            case ClassType.Speedy:
+                return new SpeedBoostClass(speedSkin, this);
+            case ClassType.Invisibility:
+                return new InvisibilityClass(invisibilitySkin, this);
+            default:
+                Debug.LogError("Unknown class type");
+                return null;
+        }
+    }
+
 }

@@ -15,6 +15,7 @@ public abstract class PlayerClass
 
     public void ActivateAbility()
     {
+        Debug.Log("UseAbility called");
         ability.UseAbility();
     }
 }

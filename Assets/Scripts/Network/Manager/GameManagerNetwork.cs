@@ -103,6 +103,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         {
             PlayerRole role = i < seekerCount ? PlayerRole.Seeker : PlayerRole.Hider;
             shuffledPlayers[i].SetRole(role);
+            shuffledPlayers[i].UpdateAppearance();
         }
 
         gameTimer.Value = 300f;

@@ -14,6 +14,7 @@ public class SpeedBoost : IAbility
 
     public void UseAbility()
     {
+        Debug.Log("speed ability");
         player.StartCoroutine(SpeedBoostRoutine());
     }
 

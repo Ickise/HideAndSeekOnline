@@ -5,6 +5,7 @@ public class PlayerNetwork : NetworkBehaviour
 {
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private Material speedSkin;
+    [SerializeField] private Material seekerSkin;
     [SerializeField] private Material invisibilitySkin;
     [SerializeField] private MeshRenderer meshRenderer;
 
@@ -18,7 +19,6 @@ public class PlayerNetwork : NetworkBehaviour
 
     private GameManagerNetwork gameManagerNetwork;
     
-    private NetworkVariable<ClassType> networkClass = new NetworkVariable<ClassType>();
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
 
@@ -46,50 +46,23 @@ public class PlayerNetwork : NetworkBehaviour
         if (IsOwner)
         {
             ClassType chosenClass = LobbyManager.Instance.GetLocalPlayerClass();
-            Debug.Log($"Class from lobby: {chosenClass}");
-            switch (chosenClass)
-            {
-                case ClassType.Speedy:
-                    playerClass = new SpeedBoostClass(speedSkin, this);
-                    break;
-                case ClassType.Invisibility:
-                    playerClass = new InvisibilityClass(invisibilitySkin, this);
-                    break;
-            }
-            gameManagerNetwork.RegisterPlayer(this);
 
             SelectClassServerRpc(chosenClass);
-            ChangeSkin(playerClass.Skin);
+            gameManagerNetwork.RegisterPlayer(this);
         }
     }
     
-    public void SetCharacterClass(ClassType classType)
+    public void UpdateAppearance()
     {
-        if (IsServer)
+        if (playerRole.Value == PlayerRole.Hider)
         {
-            networkClass.Value = classType;
+            meshRenderer.material = playerClass.Skin;
         }
         else
         {
-            SubmitClassServerRpc(classType);
+            meshRenderer.material = seekerSkin;
         }
-
-        // Appliquer les effets visuels / stats ici
     }
-
-    [ServerRpc]
-    private void SubmitClassServerRpc(ClassType classType)
-    {
-        networkClass.Value = classType;
-        ApplyClassEffectsClientRpc(classType);
-    }
-
-    [ClientRpc]
-    private void ApplyClassEffectsClientRpc(ClassType classType)
-    {
-        // Appliquer effets visuels pour tous les clients
-    }
-
     
     [ServerRpc]
     private void SelectClassServerRpc(ClassType newClass)
@@ -114,6 +87,13 @@ public class PlayerNetwork : NetworkBehaviour
         }
 
         ChangeSkin(playerClass.Skin);
+        ApplyClassEffectsClientRpc(classType);
+    }
+
+    [ClientRpc]
+    private void ApplyClassEffectsClientRpc(ClassType classType)
+    {
+        UpdateAppearance();
     }
     
     protected virtual void Move(Vector3 movement)
@@ -121,7 +101,6 @@ public class PlayerNetwork : NetworkBehaviour
         direction = movement;
     }
 
-    [ServerRpc]
     protected virtual void ChangeSkin(Material skin)
     {
         meshRenderer.material = skin;

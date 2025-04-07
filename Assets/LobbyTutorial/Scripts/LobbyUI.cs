@@ -31,13 +31,11 @@ public class LobbyUI : MonoBehaviour
 
         chooseSpeedyButton.onClick.AddListener(() =>
         {
-            LobbyManager.Instance.UpdatePlayerCharacter(ClassType.Speedy);
             LobbyManager.Instance.UpdatePlayerClass(ClassType.Speedy);
             Debug.Log("set speedy");
         });
         chooseInvisibilityButton.onClick.AddListener(() =>
         {
-            LobbyManager.Instance.UpdatePlayerCharacter(ClassType.Invisibility);
             LobbyManager.Instance.UpdatePlayerClass(ClassType.Invisibility);
             Debug.Log("set Invisibility");
 

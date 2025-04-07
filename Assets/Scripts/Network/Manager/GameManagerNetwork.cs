@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -48,6 +47,11 @@ public class GameManagerNetwork : NetworkBehaviour
             networkManager.SceneManager.LoadScene("Game", LoadSceneMode.Single);
             networkManager.SceneManager.OnLoadComplete += OnSceneLoaded;
         }
+    }
+    
+    public float GetTimer()
+    {
+        return gameTimer.Value;
     }
 
     private void Update()
@@ -139,5 +143,15 @@ public class GameManagerNetwork : NetworkBehaviour
         {
             Debug.Log("Hiders win!");
         }
+    }
+
+    public void SetHostGame()
+    {
+        NetworkManager.Singleton.StartHost();
+    }
+    
+    public void SetClientGame()
+    {
+        NetworkManager.Singleton.StartClient();
     }
 }

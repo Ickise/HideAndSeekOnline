@@ -111,7 +111,6 @@ public class LobbyManager : MonoBehaviour
         return ClassType.Speedy;
     }
 
-
     public async void UpdatePlayerClass(ClassType classType)
     {
         if (joinedLobby != null)
@@ -123,9 +122,8 @@ public class LobbyManager : MonoBehaviour
                     Data = new Dictionary<string, PlayerDataObject>
                     {
                         {
-                            KEY_PLAYER_CLASS, new PlayerDataObject(
-                                PlayerDataObject.VisibilityOptions.Public,
-                                classType.ToString())
+                            KEY_PLAYER_CLASS,
+                            new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, classType.ToString())
                         }
                     }
                 };
@@ -236,7 +234,11 @@ public class LobbyManager : MonoBehaviour
                 KEY_PLAYER_CHARACTER,
                 new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, ClassType.Speedy.ToString())
             },
-            { KEY_PLAYER_READY, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, "false") }
+            { KEY_PLAYER_READY, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, "false") },
+            {
+                KEY_PLAYER_CLASS,
+                new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, ClassType.Speedy.ToString())
+            }
         });
     }
 
@@ -320,8 +322,6 @@ public class LobbyManager : MonoBehaviour
         Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, maxPlayers, options);
         joinedLobby = lobby;
 
-        UpdatePlayerClass(ClassType.Speedy);
-
         Debug.Log("Lobby created with name: " + lobby.Name + ", RelayCode: " + relayCode);
         OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
 
@@ -366,27 +366,6 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    public async void JoinLobbyByCode(string lobbyCode)
-    {
-        Player player = GetPlayer();
-
-        Lobby lobby = await LobbyService.Instance.JoinLobbyByCodeAsync(lobbyCode, new JoinLobbyByCodeOptions
-        {
-            Player = player
-        });
-
-        joinedLobby = lobby;
-
-        if (lobby.Data != null && lobby.Data.ContainsKey("StartGameRelayCode"))
-        {
-            string relayCode = lobby.Data["StartGameRelayCode"].Value;
-            RelayManager.instance.JoinRelay(relayCode);
-        }
-
-
-        OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = lobby });
-    }
-
     public async void JoinLobby(Lobby selectedLobby)
     {
         Player player = GetPlayer();
@@ -405,7 +384,6 @@ public class LobbyManager : MonoBehaviour
             string relayCode = joinedLobby.Data[keyStartGameRelayCode].Value;
             Debug.Log("Connecting to relay with code: " + relayCode);
             RelayManager.instance.JoinRelay(relayCode);
-            UpdatePlayerClass(ClassType.Speedy);
         }
         else
         {

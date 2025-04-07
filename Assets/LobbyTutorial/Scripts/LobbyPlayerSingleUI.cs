@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using TMPro;
 using Unity.Services.Lobbies.Models;
@@ -26,11 +27,8 @@ public class LobbyPlayerSingleUI : MonoBehaviour
     {
         this.player = player;
         playerNameText.text = player.Data[LobbyManager.KEY_PLAYER_NAME].Value;
-        ClassType playerCharacter =
-            System.Enum.Parse<ClassType>(player.Data[LobbyManager.KEY_PLAYER_CHARACTER].Value);
+        ClassType playerCharacter = Enum.Parse<ClassType>(player.Data[LobbyManager.KEY_PLAYER_CLASS].Value);
         characterImage.sprite = LobbyAssets.Instance.GetSprite(playerCharacter);
-        
-        playerNameText.text = player.Data[LobbyManager.KEY_PLAYER_NAME].Value;
 
         if (player.Data.TryGetValue(LobbyManager.KEY_PLAYER_READY, out var readyData))
         {

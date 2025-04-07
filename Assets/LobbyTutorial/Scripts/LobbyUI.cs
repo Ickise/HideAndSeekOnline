@@ -45,10 +45,7 @@ public class LobbyUI : MonoBehaviour
 
     private void InitializeButtons()
     {
-        chooseSpeedyButton.onClick.AddListener(() =>
-        {
-            LobbyManager.instance.UpdatePlayerClass(ClassType.Speedy);
-        });
+        chooseSpeedyButton.onClick.AddListener(() => { LobbyManager.instance.UpdatePlayerClass(ClassType.Speedy); });
         chooseInvisibilityButton.onClick.AddListener(() =>
         {
             LobbyManager.instance.UpdatePlayerClass(ClassType.Invisibility);
@@ -62,8 +59,8 @@ public class LobbyUI : MonoBehaviour
 
         startGameButton.onClick.AddListener(() =>
         {
-            lobbyUIObject.SetActive(false);
             NetworkManager.Singleton.StartHost();
+            lobbyUIObject.SetActive(false);
             gameManagerNetwork.StartGame();
         });
 
@@ -87,7 +84,7 @@ public class LobbyUI : MonoBehaviour
 
         Hide();
     }
-
+    
     private void LobbyManager_OnLeftLobby(object sender, System.EventArgs e)
     {
         ClearLobby();

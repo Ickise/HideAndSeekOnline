@@ -18,7 +18,7 @@ public class PlayerNetwork : NetworkBehaviour
     private Vector3 direction;
 
     private GameManagerNetwork gameManagerNetwork;
-    
+
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
 
@@ -51,7 +51,7 @@ public class PlayerNetwork : NetworkBehaviour
             gameManagerNetwork.RegisterPlayer(this);
         }
     }
-    
+
     public void UpdateAppearance()
     {
         if (playerRole.Value == PlayerRole.Hider)
@@ -63,17 +63,19 @@ public class PlayerNetwork : NetworkBehaviour
             meshRenderer.material = seekerSkin;
         }
     }
-    
+
     [ServerRpc]
     private void SelectClassServerRpc(ClassType newClass)
     {
         selectedClass.Value = newClass;
-        ApplyClassServerRpc(newClass); 
+        ApplyClassServerRpc(newClass);
     }
 
     [ServerRpc]
     private void ApplyClassServerRpc(ClassType classType)
     {
+        if (!IsOwner) return;
+
         Debug.Log($"[Server] Applying class {classType} to {OwnerClientId}");
 
         switch (classType)
@@ -95,7 +97,7 @@ public class PlayerNetwork : NetworkBehaviour
     {
         UpdateAppearance();
     }
-    
+
     protected virtual void Move(Vector3 movement)
     {
         direction = movement;
@@ -123,18 +125,18 @@ public class PlayerNetwork : NetworkBehaviour
     {
         currentSpeedMultiplier = multiplier;
     }
-    
+
     public void SetRole(PlayerRole role)
     {
         playerRole.Value = role;
     }
-    
+
     [ServerRpc]
     public void ForceApplyClassServerRpc()
     {
         ApplyClassServerRpc(selectedClass.Value);
     }
-    
+
     public PlayerRole GetRole()
     {
         return playerRole.Value;

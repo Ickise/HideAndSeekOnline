@@ -112,31 +112,45 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         shuffledPlayers.Shuffle();
 
+        PlayerRole[] roles = new PlayerRole[shuffledPlayers.Count];
         for (int i = 0; i < shuffledPlayers.Count; i++)
         {
             PlayerRole role = i < seekerCount ? PlayerRole.Seeker : PlayerRole.Hider;
             shuffledPlayers[i].SetRole(role);
+            roles[i] = role;
 
             Vector3 spawnPoint = availableSpawnPoints[Random.Range(0, availableSpawnPoints.Count)];
             availableSpawnPoints.Remove(spawnPoint);
 
             shuffledPlayers[i].transform.position = spawnPoint;
         }
-        
+
         Vector3[] positions = shuffledPlayers.Select(p => p.transform.position).ToArray();
         SyncPlayerPositionsClientRpc(positions);
+
+        SyncPlayerAppearancesClientRpc(roles);
 
         gameTimer.Value = 300f;
 
         Debug.Log("SetupGame terminé, le jeu commence");
     }
-    
+
     [ClientRpc]
     private void SyncPlayerPositionsClientRpc(Vector3[] positions)
     {
         for (int i = 0; i < players.Count; i++)
         {
             players[i].transform.position = positions[i];
+        }
+    }
+
+    [ClientRpc]
+    private void SyncPlayerAppearancesClientRpc(PlayerRole[] roles)
+    {
+        for (int i = 0; i < players.Count; i++)
+        {
+            players[i].SetRole(roles[i]);
+            players[i].InitializeAppearance();
         }
     }
 

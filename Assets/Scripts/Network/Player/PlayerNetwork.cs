@@ -50,10 +50,11 @@ public class PlayerNetwork : NetworkBehaviour
         InitializeAppearance();
     }
 
-    private void InitializeAppearance()
+    public void InitializeAppearance()
     {
         playerSkin = playerRole.Value == PlayerRole.Hider ? hiderSkin : seekerSkin;
-        playerSkin.SetActive(true);
+        hiderSkin.SetActive(playerRole.Value == PlayerRole.Hider);
+        seekerSkin.SetActive(playerRole.Value == PlayerRole.Seeker);
 
         playerSkinnedMeshRenderer =
             playerRole.Value == PlayerRole.Hider ? hiderSkinnedMeshRenderer : seekerSkinnedMeshRenderer;

@@ -74,6 +74,7 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
     private void NotifyJumpClientRpc()
     {
         if (!IsOwner) return;
+
         ApplyJump();
     }
 
@@ -92,12 +93,8 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
 
     private void Move()
     {
-        //    Vector3 moveDirection = ComputeMoveDirection();
-        //  playerRb.linearVelocity = new Vector3(moveDirection.x, playerRb.linearVelocity.y, moveDirection.z);
-
         Vector3 moveDirection = ComputeMoveDirection();
         playerRb.linearVelocity = new Vector3(moveDirection.x, playerRb.linearVelocity.y, moveDirection.z);
-        //   playerRb.linearVelocity = moveDirection.normalized * movementSpeed + new Vector3(0f, playerRb.linearVelocity.y, 0f);
     }
 
     private Vector3 ComputeMoveDirection()

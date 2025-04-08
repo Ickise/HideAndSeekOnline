@@ -1692,6 +1692,7 @@ MonoBehaviour:
   inputReader: {fileID: 11400000, guid: 6610aa9de0959ba41926b11ba6700734, type: 2}
   networkManager: {fileID: 402652813}
   uiManagerNetwork: {fileID: 1399349507}
+  sceneName: Game
 --- !u!114 &214267204
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,0 +1,65 @@
+using UnityEngine;
+
+public class UIManagerNetwork : MonoBehaviour
+{
+    public static UIManagerNetwork instance;
+
+    [Header("References")]
+    [SerializeField] private GameObject loadingUI;
+    [SerializeField] private GameObject inGameUI;
+    [SerializeField] private AbilityUI abilityUI;
+    
+    private void Awake()
+    {
+       Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+
+            HideAll();
+        }
+        else
+        {
+            Destroy(gameObject);
+        } 
+    }
+    
+    public void UpdateAbilityUI(Sprite icon)
+    {
+        if (abilityUI != null)
+        {
+            abilityUI.SetIcon(icon);
+        }
+    }
+    
+    public void InitializeAbilityUI(IAbility ability)
+    {
+        if (abilityUI != null)
+        {
+            abilityUI.Initialize(ability);
+        }
+    }
+
+    public void HideAll()
+    {
+        loadingUI.SetActive(false);
+        inGameUI.SetActive(false);
+    }
+
+    public void TransitionToLoading()
+    {
+        loadingUI.SetActive(true);
+        inGameUI.SetActive(false);
+    }
+
+    public void TransitionToInGame()
+    {
+        loadingUI.SetActive(false);
+        inGameUI.SetActive(true);
+    }
+}

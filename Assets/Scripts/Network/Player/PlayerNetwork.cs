@@ -1,15 +1,14 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
 public class PlayerNetwork : NetworkBehaviour, IUpdate
 {
     [SerializeField, Header("References")] private InputReader inputReader;
-    [SerializeField] private Material speedSkin;
     [SerializeField] private Material seekerSkin;
     [SerializeField] private Material hiderSkin;
-    [SerializeField] private Material invisibilitySkin;
     [SerializeField] private MeshRenderer meshRenderer;
-
+    [SerializeField] private ClassDatabase classDatabase;
     [SerializeField, Header("Settings")] private float baseMoveSpeed = 3f;
 
     private float currentSpeedMultiplier = 1f;
@@ -19,12 +18,15 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
     private Vector3 direction;
 
     private GameManagerNetwork gameManagerNetwork;
+    private UIManagerNetwork _uiManagerNetwork;
 
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
 
     private void OnEnable()
     {
+        _uiManagerNetwork = UIManagerNetwork.instance;
+
         UpdateManager.RegisterUpdate(this);
         inputReader.Move += Move;
         inputReader.Ability += UseAbility;
@@ -51,6 +53,7 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
         if (IsOwner)
         {
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
+
             Debug.Log($"[Client] Calling SelectClassServerRpc with class {chosenClass}");
             SelectClassServerRpc(chosenClass);
             if (gameManagerNetwork != null)
@@ -118,7 +121,9 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
         if (IsOwner)
         {
             IAbility ability = playerClass.GetAbility();
-            NetworkManagerUI.instance.AbilityUI.Initialize(ability);
+            
+            _uiManagerNetwork.InitializeAbilityUI(ability);
+            _uiManagerNetwork.UpdateAbilityUI(classDatabase.GetClassData(classType)?.abilityIcon);
         }
 
         UpdateAppearance();
@@ -195,17 +200,25 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
 
     private PlayerClass CreateClass(ClassType classType)
     {
+        var classData = classDatabase.GetClassData(classType);
+        if (classData == null)
+        {
+            Debug.LogError($"No class data found for class type: {classType}");
+            return null;
+        }
+
         switch (classType)
         {
             case ClassType.Speedy:
-                return new SpeedBoostClass(speedSkin, this);
+                return new SpeedBoostClass(classData.classSkin, this);
             case ClassType.Invisibility:
-                return new InvisibilityClass(invisibilitySkin, this);
+                return new InvisibilityClass(classData.classSkin, this);
             default:
                 Debug.LogError("Unknown class type");
                 return null;
         }
     }
+
 
     public void SetInvisible(bool isInvisible)
     {

@@ -15,6 +15,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     private NetworkVariable<float> gameTimer = new NetworkVariable<float>(300f);
 
     [SerializeField] private NetworkManager networkManager;
+    [SerializeField] private UIManagerNetwork uiManagerNetwork;
 
     private void Awake()
     {
@@ -30,7 +31,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
         else
         {
-            Debug.LogError("wtf pas d'instance");
+            Debug.LogError("Instance déjà existante");
             Destroy(gameObject);
         }
     }
@@ -52,6 +53,9 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         if (IsHost)
         {
             clientsLoaded.Clear();
+
+            ShowLoadingUIClientRpc();
+
             networkManager.SceneManager.LoadScene("Game", LoadSceneMode.Single);
             networkManager.SceneManager.OnLoadComplete += OnSceneLoaded;
         }
@@ -78,7 +82,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         if (AllClientsLoaded())
         {
-            Debug.Log("Tous les clients ont chargé la scène. Setup du game !");
+            Debug.Log("Tous les clients ont chargé la scène, setup du jeu en cours...");
             SetupGame();
         }
     }
@@ -90,13 +94,17 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
             if (!clientsLoaded.Contains(client.ClientId))
                 return false;
         }
-
         return true;
     }
 
     private void SetupGame()
     {
-        int seekerCount = Mathf.Max(1, players.Count / 4); // 1 Seeker/3 Hiders.
+        if (IsServer)
+        {
+            StartGameClientRpc();
+        }
+
+        int seekerCount = Mathf.Max(1, players.Count / 4);
         List<PlayerNetwork> shuffledPlayers = new List<PlayerNetwork>(players);
         shuffledPlayers.Shuffle();
 
@@ -108,11 +116,10 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
 
         gameTimer.Value = 300f;
-        Debug.Log("SetupGame terminé. Le jeu commence");
+        Debug.Log("SetupGame terminé. Le jeu commence.");
     }
 
-    public void
-        CheckGameEnd() // Appeler cette fonction à chaque fois qu'un joueur se fait capturer par les Seekers pour vérifier si les Hiders ont gagné. 
+    public void CheckGameEnd()
     {
         int hidersRemaining = 0;
         int seekersCount = 0;
@@ -133,14 +140,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
     private void EndGame(bool seekersWin)
     {
-        if (seekersWin)
-        {
-            Debug.Log("Seekers win!");
-        }
-        else
-        {
-            Debug.Log("Hiders win!");
-        }
+        Debug.Log(seekersWin ? "Seekers win!" : "Hiders win!");
     }
 
     public void SetHostGame()
@@ -168,5 +168,23 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     public void UpdateTick()
     {
         UpdateTimer();
+    }
+
+    [ClientRpc]
+    private void ShowLoadingUIClientRpc()
+    {
+        if (uiManagerNetwork != null)
+        {
+            uiManagerNetwork.TransitionToLoading();
+        }
+    }
+
+    [ClientRpc]
+    public void StartGameClientRpc()
+    {
+        if (uiManagerNetwork != null)
+        {
+            uiManagerNetwork.TransitionToInGame();
+        }
     }
 }

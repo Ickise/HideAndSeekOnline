@@ -1,21 +1,15 @@
-using System;
 using Unity.Netcode;
 using UnityEngine;
 
-public class PlayerNetwork : NetworkBehaviour, IUpdate
+public class PlayerNetwork : NetworkBehaviour
 {
-    [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private Material seekerSkin;
     [SerializeField] private Material hiderSkin;
     [SerializeField] private MeshRenderer meshRenderer;
     [SerializeField] private ClassDatabase classDatabase;
-    [SerializeField, Header("Settings")] private float baseMoveSpeed = 3f;
 
     private float currentSpeedMultiplier = 1f;
-
     private PlayerClass playerClass;
-
-    private Vector3 direction;
 
     private GameManagerNetwork gameManagerNetwork;
     private UIManagerNetwork _uiManagerNetwork;
@@ -27,23 +21,11 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
     {
         _uiManagerNetwork = UIManagerNetwork.instance;
 
-        UpdateManager.RegisterUpdate(this);
-        inputReader.Move += Move;
-        inputReader.Ability += UseAbility;
-
         gameManagerNetwork = GameManagerNetwork.instance;
         if (gameManagerNetwork == null)
         {
             Debug.LogError("GameManagerNetwork instance is null!");
         }
-    }
-
-    private void OnDisable()
-    {
-        UpdateManager.UnregisterUpdate(this);
-
-        inputReader.Move -= Move;
-        inputReader.Ability -= UseAbility;
     }
 
     public override void OnNetworkSpawn()
@@ -52,15 +34,13 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
 
         if (IsOwner)
         {
-            CameraManager.instance?.SetTarget(transform);
-
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
 
             Debug.Log($"[Client] Calling SelectClassServerRpc with class {chosenClass}");
             SelectClassServerRpc(chosenClass);
             if (gameManagerNetwork != null)
             {
-                gameManagerNetwork.RegisterPlayer(this);
+                gameManagerNetwork.RegisterPlayer(this, null);
             }
             else
             {
@@ -72,6 +52,7 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
             ForceApplyClassServerRpc();
         }
     }
+
 
     public void UpdateAppearance()
     {
@@ -131,17 +112,13 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
         UpdateAppearance();
     }
 
-    protected virtual void Move(Vector3 movement)
-    {
-        direction = movement;
-    }
 
     protected virtual void ChangeSkin(Material skin)
     {
         meshRenderer.material = skin;
     }
 
-    private void UseAbility()
+    private void UseAbilityEvent()
     {
         if (!IsOwner) return;
 
@@ -190,14 +167,6 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
     public PlayerRole GetRole()
     {
         return playerRole.Value;
-    }
-
-    public void UpdateTick()
-    {
-        if (!IsOwner || direction == Vector3.zero)
-            return;
-
-        transform.position += direction * (baseMoveSpeed * currentSpeedMultiplier * Time.deltaTime);
     }
 
     private PlayerClass CreateClass(ClassType classType)

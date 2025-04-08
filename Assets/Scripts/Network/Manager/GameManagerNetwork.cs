@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using JetBrains.Annotations;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,6 +11,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField, Header("References")] private InputReader inputReader;
 
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
+    private List<PlayerNetworkMovement> playersMovements = new List<PlayerNetworkMovement>();
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
 
     private NetworkVariable<float> gameTimer = new NetworkVariable<float>(300f);
@@ -66,11 +68,12 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         return gameTimer.Value;
     }
 
-    public void RegisterPlayer(PlayerNetwork player)
+    public void RegisterPlayer([CanBeNull] PlayerNetwork player, [CanBeNull] PlayerNetworkMovement playerNetworkMovement)
     {
         if (IsServer)
         {
             players.Add(player);
+            playersMovements.Add(playerNetworkMovement);
             player.ForceApplyClassServerRpc();
         }
     }

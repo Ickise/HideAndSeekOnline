@@ -3,11 +3,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [CreateAssetMenu(menuName = "ScriptableObjects/InputReader")]
-public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions
+public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions, PlayerInputActions.ICameraActions
 {
-    public event Action<Vector3> Move = delegate { };
-    public event Action Ability = delegate { };
-
+    public event Action<Vector2> OnMoveEvent = delegate { };
+    public event Action<Vector2> OnCameraRotationEvent = delegate { };
+    public event Action OnJumpEvent = delegate { };
+    public event Action OnAbilityEvent = delegate { };
+    
     private PlayerInputActions playerInput;
 
     private void OnEnable()
@@ -16,6 +18,7 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions
         {
             playerInput = new PlayerInputActions();
             playerInput.Player.SetCallbacks(this);
+            playerInput.Camera.SetCallbacks(this);
         }
     }
 
@@ -33,11 +36,21 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions
     {
         if (!context.performed)
         {
-            Move.Invoke(Vector3.zero);
+            OnMoveEvent.Invoke(Vector3.zero);
             return;
         }
 
-        Move.Invoke(playerInput.Player.Move.ReadValue<Vector3>());
+        OnMoveEvent.Invoke(playerInput.Player.Move.ReadValue<Vector2>());
+    }
+    
+    public void OnJump(InputAction.CallbackContext context)
+    {
+        if (!context.performed)
+        {
+            return;
+        }
+
+        OnJumpEvent.Invoke();
     }
 
     public void OnUseAbility(InputAction.CallbackContext context)
@@ -47,6 +60,16 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions
             return;
         }
 
-        Ability.Invoke();
+        OnAbilityEvent.Invoke();
+    }
+
+    public void OnCameraRotation(InputAction.CallbackContext context)
+    {
+        if (!context.performed)
+        {
+            return;
+        }
+
+        OnCameraRotationEvent.Invoke(playerInput.Camera.CameraRotation.ReadValue<Vector2>());
     }
 }

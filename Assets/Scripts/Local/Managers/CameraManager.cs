@@ -1,33 +1,36 @@
 using UnityEngine;
-using Unity.Cinemachine;
 
 public class CameraManager : MonoBehaviour
 {
-    public static CameraManager instance;
+    [SerializeField, Header("References")] private InputReader inputReader;
 
-    [SerializeField] private CinemachineCamera mainCamera;
+    [SerializeField] private Camera mainCamera;
+    
+    [SerializeField, Header("Settings")] private float xSensitivity = 0.3f;
+    [SerializeField] private float ySensitivity = 0.3f;
+    [SerializeField] private float minimumYAngle = -90f;
+    [SerializeField] private float maximumYAngle = 90f;
 
-    private void Awake()
+    private float xRotation;
+    private float yRotation;
+
+    private void OnEnable()
     {
-        Initialize();
+        inputReader.OnCameraRotationEvent += UpdateOnCameraRotationEvent;
     }
 
-    private void Initialize()
+    private void OnDisable()
     {
-        if (instance == null)
-        {
-            instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        inputReader.OnCameraRotationEvent -= UpdateOnCameraRotationEvent;
     }
-
-    public void SetTarget(Transform target)
+    
+    private void UpdateOnCameraRotationEvent(Vector2 cameraRotation)
     {
-        mainCamera.Follow = target;
-        mainCamera.LookAt = target;
+        xRotation += cameraRotation.x * xSensitivity;
+        yRotation += cameraRotation.y * -ySensitivity;
+
+        yRotation = Mathf.Clamp(yRotation, minimumYAngle, maximumYAngle);
+
+        mainCamera.transform.rotation = Quaternion.Euler(yRotation, xRotation, 0f);
     }
 }

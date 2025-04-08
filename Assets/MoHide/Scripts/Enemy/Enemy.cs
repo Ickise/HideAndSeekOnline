@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
-using KeyMouse.MoHide;
 
 [RequireComponent(typeof(Animator), typeof(NavMeshAgent))]
 public class Enemy : MonoBehaviour

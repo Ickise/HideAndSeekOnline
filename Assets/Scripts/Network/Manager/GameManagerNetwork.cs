@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -71,6 +72,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     public void RegisterPlayer(PlayerNetwork player)
     {
         players.Add(player);
+        Debug.Log($"Player {player.OwnerClientId} registered. Total players: {players.Count}");
         player.ForceApplyClassServerRpc();
     }
 
@@ -120,10 +122,22 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
             shuffledPlayers[i].transform.position = spawnPoint;
         }
+        
+        Vector3[] positions = shuffledPlayers.Select(p => p.transform.position).ToArray();
+        SyncPlayerPositionsClientRpc(positions);
 
         gameTimer.Value = 300f;
 
         Debug.Log("SetupGame terminé, le jeu commence");
+    }
+    
+    [ClientRpc]
+    private void SyncPlayerPositionsClientRpc(Vector3[] positions)
+    {
+        for (int i = 0; i < players.Count; i++)
+        {
+            players[i].transform.position = positions[i];
+        }
     }
 
     public void CheckGameEnd()

@@ -50,7 +50,7 @@ public class PlayerNetwork : NetworkBehaviour
         InitializeAppearance();
     }
 
-    public void InitializeAppearance()
+    private void InitializeAppearance()
     {
         playerSkin = playerRole.Value == PlayerRole.Hider ? hiderSkin : seekerSkin;
         playerSkin.SetActive(true);

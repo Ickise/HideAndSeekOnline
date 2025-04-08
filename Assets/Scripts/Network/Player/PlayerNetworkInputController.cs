@@ -1,11 +1,13 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class PlayerNetworkInputController : NetworkBehaviour
 {
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private PlayerNetworkMovement playerMovement;
     [SerializeField] private PlayerNetwork playerNetwork;
+    [FormerlySerializedAs("hiderTransformationHandler")] [SerializeField] private HiderTransformation hiderTransformation;
 
     public override void OnNetworkSpawn()
     {
@@ -18,6 +20,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
         inputReader.OnMoveEvent += OnMoveEvent;
         inputReader.OnJumpEvent += OnJumpEvent;
         inputReader.OnAbilityEvent += OnAbilityEvent;
+        inputReader.OnHideEvent += OnHideEvent;
     }
 
     public override void OnNetworkDespawn()
@@ -27,6 +30,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
             inputReader.OnMoveEvent -= OnMoveEvent;
             inputReader.OnJumpEvent -= OnJumpEvent;
             inputReader.OnAbilityEvent -= OnAbilityEvent;
+            inputReader.OnHideEvent -= OnHideEvent;
         }
     }
 
@@ -34,7 +38,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
     {
         playerMovement.SetMovementInput(movement);
     }
-    
+
     private void OnJumpEvent()
     {
         playerMovement.TriggerJump();
@@ -43,7 +47,13 @@ public class PlayerNetworkInputController : NetworkBehaviour
     private void OnAbilityEvent()
     {
         if (playerNetwork == null) return;
-        
+
         playerNetwork.UseAbilityEvent();
+    }
+
+    private void OnHideEvent()
+    {
+        hiderTransformation.TryTransform();
+        Debug.Log("l'input de hide a été reçu");
     }
 }

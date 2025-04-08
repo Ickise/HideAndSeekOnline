@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using KeyMouse.MoHide;
 
 public class PlayerMoHide : MonoBehaviour
 {

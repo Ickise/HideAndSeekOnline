@@ -1,5 +1,4 @@
-﻿using KeyMouse.MoHide;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class PropMimicParticlesEffect : MonoBehaviour
 {

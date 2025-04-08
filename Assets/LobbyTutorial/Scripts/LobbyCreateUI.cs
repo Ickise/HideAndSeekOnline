@@ -15,10 +15,10 @@ public class LobbyCreateUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI publicPrivateText;
     [SerializeField] private TextMeshProUGUI maxPlayersText;
     [SerializeField] private TextMeshProUGUI gameModeText;
+    [SerializeField] private int maxPlayers = 4;
 
     private string lobbyName;
     private bool isPrivate;
-    private int maxPlayers;
     private LobbyManager.GameMode gameMode;
 
     private void Awake()
@@ -99,6 +99,11 @@ public class LobbyCreateUI : MonoBehaviour
     {
         gameObject.SetActive(false);
     }
+    
+    public int GetMaxPlayers()
+    {
+        return maxPlayers;
+    }
 
     public void Show()
     {
@@ -106,7 +111,7 @@ public class LobbyCreateUI : MonoBehaviour
 
         lobbyName = "MyLobby";
         isPrivate = false;
-        maxPlayers = 2;
+        maxPlayers = 4;
         gameMode = LobbyManager.GameMode.HideAndSeek;
 
         UpdateText();

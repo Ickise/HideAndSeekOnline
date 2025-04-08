@@ -105,7 +105,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
             StartGameClientRpc();
         }
 
-        int seekerCount = Mathf.Max(1, players.Count / 4);
+        int seekerCount = Mathf.Max(1, players.Count / LobbyCreateUI.Instance.GetMaxPlayers());
         List<PlayerNetwork> shuffledPlayers = new List<PlayerNetwork>(players);
         shuffledPlayers.Shuffle();
 

@@ -30,6 +30,7 @@ public class CountDown : MonoBehaviour
             Number.sprite = numberSprites[i];
             yield return new WaitForSeconds(1);
         }
+        //ici on a fini le compte à rebours (qui n'est pas mon script)
         gameObject.SetActive(false);
     }
 }

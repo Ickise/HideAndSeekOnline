@@ -9,7 +9,8 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
     [SerializeField] private CameraManager cameraManager;
     [SerializeField] private GameObject mainCamera;
     [SerializeField] private PlayerNetwork playerNetwork;
-
+    [SerializeField] private PlayerNetworkRotation playerNetworkRotation;
+    
     [SerializeField, Header("Settings")] private float movementSpeed = 5f;
     [SerializeField] private float jumpForce = 5f;
     [SerializeField] private float customGravity = -9.81f;
@@ -95,6 +96,8 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
     {
         Vector3 moveDirection = ComputeMoveDirection();
         playerRb.linearVelocity = new Vector3(moveDirection.x, playerRb.linearVelocity.y, moveDirection.z);
+        
+        playerNetworkRotation.RotatePlayer();
     }
 
     private Vector3 ComputeMoveDirection()

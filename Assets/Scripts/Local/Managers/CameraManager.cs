@@ -4,7 +4,8 @@ using UnityEngine;
 public class CameraManager : MonoBehaviour
 {
     [SerializeField, Header("References")]private InputReader inputReader;
-
+    [SerializeField] private PlayerNetworkRotation playerNetworkRotation;
+    
     [SerializeField, Header("Settings")] private float distance = 5f;
     [SerializeField] private float height = 2f;
     [SerializeField] private float rotationSpeed = 5f;
@@ -37,6 +38,8 @@ public class CameraManager : MonoBehaviour
         Vector3 targetPosition = playerTransform.position - cameraPivot.forward * distance + Vector3.up * height;
         transform.position = targetPosition;
         transform.LookAt(playerTransform.position + Vector3.up * height);
+        
+        playerNetworkRotation.UpdateRotationFromCamera();
     }
 
     private void RotateCamera(Vector2 rotationInput)

@@ -52,6 +52,8 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
 
         if (IsOwner)
         {
+            CameraManager.instance?.SetTarget(transform);
+
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
 
             Debug.Log($"[Client] Calling SelectClassServerRpc with class {chosenClass}");
@@ -121,7 +123,7 @@ public class PlayerNetwork : NetworkBehaviour, IUpdate
         if (IsOwner)
         {
             IAbility ability = playerClass.GetAbility();
-            
+
             _uiManagerNetwork.InitializeAbilityUI(ability);
             _uiManagerNetwork.UpdateAbilityUI(classDatabase.GetClassData(classType)?.abilityIcon);
         }

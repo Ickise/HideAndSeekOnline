@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 6632177058758506061}
   - component: {fileID: 2164313568326595978}
   - component: {fileID: 2585880561648949060}
-  - component: {fileID: 7044417701868343}
   m_Layer: 0
   m_Name: Camera
   m_TagString: Untagged
@@ -94,7 +93,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2022152346248700625}
-  m_Enabled: 1
+  m_Enabled: 0
 --- !u!114 &2164313568326595978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -157,42 +156,6 @@ MonoBehaviour:
   ySensitivity: 0.3
   minimumYAngle: -90
   maximumYAngle: 90
---- !u!114 &7044417701868343
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2022152346248700625}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e96cb6065543e43c4a752faaa1468eb1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkTransformExpanded: 0
-  AuthorityMode: 1
-  TickSyncChildren: 0
-  UseUnreliableDeltas: 0
-  SyncPositionX: 1
-  SyncPositionY: 1
-  SyncPositionZ: 1
-  SyncRotAngleX: 1
-  SyncRotAngleY: 1
-  SyncRotAngleZ: 1
-  SyncScaleX: 0
-  SyncScaleY: 0
-  SyncScaleZ: 0
-  PositionThreshold: 0.001
-  RotAngleThreshold: 0.01
-  ScaleThreshold: 0.01
-  UseQuaternionSynchronization: 0
-  UseQuaternionCompression: 0
-  UseHalfFloatPrecision: 0
-  InLocalSpace: 0
-  SwitchTransformSpaceWhenParented: 0
-  Interpolate: 1
-  SlerpPosition: 0
 --- !u!1 &3853574253987031401
 GameObject:
   m_ObjectHideFlags: 0
@@ -330,7 +293,6 @@ MonoBehaviour:
   playerCollisionHandler: {fileID: 8269169976725070641}
   cameraTransform: {fileID: 3001914773826286538}
   movementSpeed: 5
-  sprintSpeed: 10
   jumpForce: 5
   airControlFactor: 0.5
   customGravity: -9.81
@@ -346,6 +308,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d87480457373b7d46961d62aaaabe80f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   groundLayers:
     serializedVersion: 2
     m_Bits: 64

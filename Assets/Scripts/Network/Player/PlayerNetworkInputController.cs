@@ -15,7 +15,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
         }
 
         inputReader.OnMoveEvent += OnMoveEvent;
-        inputReader.OnJumpEvent += OnJumpInput;
+        inputReader.OnJumpEvent += OnJumpEvent;
     }
 
     public override void OnNetworkDespawn()
@@ -23,7 +23,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
         if (IsOwner)
         {
             inputReader.OnMoveEvent -= OnMoveEvent;
-            inputReader.OnJumpEvent -= OnJumpInput;
+            inputReader.OnJumpEvent -= OnJumpEvent;
         }
     }
 
@@ -31,12 +31,9 @@ public class PlayerNetworkInputController : NetworkBehaviour
     {
         playerMovement.SetMovementInput(movement);
     }
-
-    private void OnJumpInput()
+    
+    private void OnJumpEvent()
     {
-        if (IsOwner)
-        {
-            playerMovement.RequestJumpServerRpc();
-        }
+        playerMovement.TriggerJump();
     }
 }

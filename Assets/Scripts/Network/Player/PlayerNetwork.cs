@@ -117,7 +117,7 @@ public class PlayerNetwork : NetworkBehaviour
         meshRenderer.material = skin;
     }
 
-    private void UseAbilityEvent()
+    public void UseAbilityEvent()
     {
         if (!IsOwner) return;
 

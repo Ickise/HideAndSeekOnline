@@ -3,8 +3,9 @@ using UnityEngine;
 
 public class PlayerNetworkInputController : NetworkBehaviour
 {
-    [SerializeField] private InputReader inputReader;
+    [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private PlayerNetworkMovement playerMovement;
+    [SerializeField] private PlayerNetwork playerNetwork;
 
     public override void OnNetworkSpawn()
     {
@@ -16,6 +17,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
 
         inputReader.OnMoveEvent += OnMoveEvent;
         inputReader.OnJumpEvent += OnJumpEvent;
+        inputReader.OnAbilityEvent += OnAbilityEvent;
     }
 
     public override void OnNetworkDespawn()
@@ -24,6 +26,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
         {
             inputReader.OnMoveEvent -= OnMoveEvent;
             inputReader.OnJumpEvent -= OnJumpEvent;
+            inputReader.OnAbilityEvent -= OnAbilityEvent;
         }
     }
 
@@ -35,5 +38,12 @@ public class PlayerNetworkInputController : NetworkBehaviour
     private void OnJumpEvent()
     {
         playerMovement.TriggerJump();
+    }
+
+    private void OnAbilityEvent()
+    {
+        if (playerNetwork == null) return;
+        
+        playerNetwork.UseAbilityEvent();
     }
 }

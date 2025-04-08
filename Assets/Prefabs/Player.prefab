@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1882264998523929541
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6946004819791741945}
+  m_Layer: 0
+  m_Name: CameraPivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6946004819791741945
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1882264998523929541}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8732559554561596411}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2022152346248700625
 GameObject:
   m_ObjectHideFlags: 0
@@ -28,12 +59,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2022152346248700625}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.30070576, y: 0, z: 0, w: 0.953717}
+  m_LocalRotation: {x: 0.30070576, y: -0, z: -0, w: 0.953717}
   m_LocalPosition: {x: 0, y: 3.85, z: -6.38}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6259046768432789232}
+  m_Father: {fileID: 8732559554561596411}
   m_LocalEulerAnglesHint: {x: 35, y: 0, z: 0}
 --- !u!20 &7377558710664579704
 Camera:
@@ -151,11 +182,42 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inputReader: {fileID: 11400000, guid: 6610aa9de0959ba41926b11ba6700734, type: 2}
-  mainCamera: {fileID: 7377558710664579704}
-  xSensitivity: 0.3
-  ySensitivity: 0.3
-  minimumYAngle: -90
-  maximumYAngle: 90
+  distance: 5
+  height: 2
+  rotationSpeed: 5
+--- !u!1 &2648112072230494506
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8732559554561596411}
+  m_Layer: 0
+  m_Name: ParentCamera
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8732559554561596411
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2648112072230494506}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3001914773826286538}
+  - {fileID: 6946004819791741945}
+  m_Father: {fileID: 6259046768432789232}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3853574253987031401
 GameObject:
   m_ObjectHideFlags: 0
@@ -195,7 +257,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1812033416346605662}
-  - {fileID: 3001914773826286538}
+  - {fileID: 8732559554561596411}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2327855228435734846
@@ -291,7 +353,9 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   playerRb: {fileID: 2727092944359613701}
   playerCollisionHandler: {fileID: 8269169976725070641}
-  cameraTransform: {fileID: 3001914773826286538}
+  cameraPivot: {fileID: 6946004819791741945}
+  cameraManager: {fileID: 2585880561648949060}
+  mainCamera: {fileID: 2648112072230494506}
   playerNetwork: {fileID: 8766877571379827177}
   movementSpeed: 5
   jumpForce: 5

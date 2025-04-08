@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
-public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
+public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, ILateUpdate
 {
     [SerializeField, Header("References")] private Rigidbody playerRb;
     [SerializeField] private PlayerCollisionHandler playerCollisionHandler;
@@ -10,7 +10,7 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
     [SerializeField] private GameObject mainCamera;
     [SerializeField] private PlayerNetwork playerNetwork;
     [SerializeField] private PlayerNetworkRotation playerNetworkRotation;
-    
+
     [SerializeField, Header("Settings")] private float movementSpeed = 5f;
     [SerializeField] private float jumpForce = 5f;
     [SerializeField] private float customGravity = -9.81f;
@@ -29,14 +29,25 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
 
         if (IsOwner)
         {
+            UpdateManager.RegisterUpdate(this);
             UpdateManager.RegisterFixedUpdate(this);
+            UpdateManager.RegisterLateUpdate(this);
             cameraManager.Setup(transform, cameraPivot);
         }
     }
 
     private void OnDisable()
     {
+        UpdateManager.UnregisterUpdate(this);
         UpdateManager.UnregisterFixedUpdate(this);
+        UpdateManager.UnregisterLateUpdate(this);
+    }
+
+    public void UpdateTick()
+    {
+        if (!IsOwner) return;
+
+        cameraRotation.Value = cameraPivot.rotation;
     }
 
     public void FixedUpdateTick()
@@ -45,6 +56,13 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
 
         ApplyCustomGravity();
         Move();
+    }
+
+    public void LateUpdateTick()
+    {
+        if (!IsOwner) return;
+
+        cameraPivot.rotation = cameraRotation.Value;
     }
 
     public void SetMovementInput(Vector2 newMovementInput)
@@ -96,7 +114,7 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
     {
         Vector3 moveDirection = ComputeMoveDirection();
         playerRb.linearVelocity = new Vector3(moveDirection.x, playerRb.linearVelocity.y, moveDirection.z);
-        
+
         playerNetworkRotation.RotatePlayer();
     }
 
@@ -119,19 +137,5 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
         if (!IsOwner) return;
 
         cameraRotation.Value = newRotation;
-    }
-
-    private void Update()
-    {
-        if (!IsOwner) return;
-
-        cameraRotation.Value = cameraPivot.rotation;
-    }
-
-    private void LateUpdate()
-    {
-        if (!IsOwner) return;
-
-        cameraPivot.rotation = cameraRotation.Value;
     }
 }

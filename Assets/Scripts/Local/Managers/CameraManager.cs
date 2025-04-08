@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-public class CameraManager : MonoBehaviour
+public class CameraManager : MonoBehaviour, ILateUpdate
 {
     [SerializeField, Header("References")]private InputReader inputReader;
     [SerializeField] private PlayerNetworkRotation playerNetworkRotation;
@@ -18,11 +17,13 @@ public class CameraManager : MonoBehaviour
     private void OnEnable()
     {
         inputReader.OnCameraRotationEvent += RotateCamera;
+        UpdateManager.RegisterLateUpdate(this);
     }
 
     private void OnDisable()
     {
         inputReader.OnCameraRotationEvent -= RotateCamera;
+        UpdateManager.UnregisterLateUpdate(this);
     }
 
     public void Setup(Transform player, Transform pivot)
@@ -31,17 +32,11 @@ public class CameraManager : MonoBehaviour
         cameraPivot = pivot;
     }
 
-    private void LateUpdate()
+    public void LateUpdateTick()
     {
-        if (playerTransform == null) return;
-
-        Vector3 targetPosition = playerTransform.position - cameraPivot.forward * distance + Vector3.up * height;
-        transform.position = targetPosition;
-        transform.LookAt(playerTransform.position + Vector3.up * height);
-        
-        playerNetworkRotation.UpdateRotationFromCamera();
+        UpdateCamera();
     }
-
+    
     private void RotateCamera(Vector2 rotationInput)
     {
         cameraRotation.x += rotationInput.x * rotationSpeed * Time.deltaTime;
@@ -54,5 +49,16 @@ public class CameraManager : MonoBehaviour
         {
             playerNetworkMovement.UpdateCameraRotation(cameraPivot.rotation);
         }
+    }
+    
+    private void UpdateCamera()
+    {
+        if (playerTransform == null) return;
+
+        Vector3 targetPosition = playerTransform.position - cameraPivot.forward * distance + Vector3.up * height;
+        transform.position = targetPosition;
+        transform.LookAt(playerTransform.position + Vector3.up * height);
+        
+        playerNetworkRotation.UpdateRotationFromCamera();
     }
 }

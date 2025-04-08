@@ -292,9 +292,9 @@ MonoBehaviour:
   playerRb: {fileID: 2727092944359613701}
   playerCollisionHandler: {fileID: 8269169976725070641}
   cameraTransform: {fileID: 3001914773826286538}
+  playerNetwork: {fileID: 8766877571379827177}
   movementSpeed: 5
   jumpForce: 5
-  airControlFactor: 0.5
   customGravity: -9.81
 --- !u!114 &8269169976725070641
 MonoBehaviour:

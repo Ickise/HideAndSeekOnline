@@ -9,15 +9,13 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     public static GameManagerNetwork instance;
 
     [SerializeField, Header("References")] private InputReader inputReader;
-
+    [SerializeField] private NetworkManager networkManager;
+    [SerializeField] private UIManagerNetwork uiManagerNetwork;
+    
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
-    private List<PlayerNetworkMovement> playersMovements = new List<PlayerNetworkMovement>();
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
 
     private NetworkVariable<float> gameTimer = new NetworkVariable<float>(300f);
-
-    [SerializeField] private NetworkManager networkManager;
-    [SerializeField] private UIManagerNetwork uiManagerNetwork;
 
     private void Awake()
     {
@@ -68,12 +66,11 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         return gameTimer.Value;
     }
 
-    public void RegisterPlayer([CanBeNull] PlayerNetwork player, [CanBeNull] PlayerNetworkMovement playerNetworkMovement)
+    public void RegisterPlayer(PlayerNetwork player)
     {
         if (IsServer)
         {
             players.Add(player);
-            playersMovements.Add(playerNetworkMovement);
             player.ForceApplyClassServerRpc();
         }
     }

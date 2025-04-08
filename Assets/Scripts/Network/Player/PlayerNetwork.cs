@@ -40,7 +40,7 @@ public class PlayerNetwork : NetworkBehaviour
             SelectClassServerRpc(chosenClass);
             if (gameManagerNetwork != null)
             {
-                gameManagerNetwork.RegisterPlayer(this, null);
+                gameManagerNetwork.RegisterPlayer(this);
             }
             else
             {
@@ -52,8 +52,7 @@ public class PlayerNetwork : NetworkBehaviour
             ForceApplyClassServerRpc();
         }
     }
-
-
+    
     public void UpdateAppearance()
     {
         if (playerRole.Value == PlayerRole.Hider)
@@ -151,6 +150,11 @@ public class PlayerNetwork : NetworkBehaviour
     public void SetSpeedMultiplier(float multiplier)
     {
         currentSpeedMultiplier = multiplier;
+    }
+    
+    public float GetSpeedMultiplier()
+    {
+        return currentSpeedMultiplier;
     }
 
     public void SetRole(PlayerRole role)

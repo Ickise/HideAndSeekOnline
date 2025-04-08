@@ -3,21 +3,23 @@ using UnityEngine;
 
 public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
 {
-    [SerializeField] private Rigidbody playerRb;
+    [SerializeField, Header("References")] private Rigidbody playerRb;
     [SerializeField] private PlayerCollisionHandler playerCollisionHandler;
     [SerializeField] private Transform cameraTransform;
-
-    [SerializeField] private float movementSpeed = 5f;
+    [SerializeField] private PlayerNetwork playerNetwork;
+    
+    [SerializeField, Header("Settings")] private float movementSpeed = 5f;
     [SerializeField] private float jumpForce = 5f;
     [SerializeField] private float customGravity = -9.81f;
 
     private Vector2 inputDirection;
-    private GameManagerNetwork gameManagerNetwork;
 
-    private void OnEnable()
+    public override void OnNetworkSpawn()
     {
-        gameManagerNetwork = GameManagerNetwork.instance;
-        UpdateManager.RegisterFixedUpdate(this);
+        if (IsOwner)
+        {
+            UpdateManager.RegisterFixedUpdate(this);
+        }
     }
 
     private void OnDisable()
@@ -25,12 +27,12 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
         UpdateManager.UnregisterFixedUpdate(this);
     }
 
-    public override void OnNetworkSpawn()
+    public void FixedUpdateTick()
     {
-        if (IsOwner)
-        {
-            gameManagerNetwork?.RegisterPlayer(null, this);
-        }
+        if (!IsOwner) return;
+
+        ApplyCustomGravity();
+        Move();
     }
 
     public void SetMovementInput(Vector2 newMovementInput)
@@ -49,19 +51,14 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
         }
     }
 
-    [ServerRpc (RequireOwnership = false)]
+    [ServerRpc(RequireOwnership = false)]
     private void RequestJumpServerRpc()
     {
         if (!playerCollisionHandler.IsGrounded()) return;
 
         NotifyJumpClientRpc();
     }
-    
-    private void ApplyJump()
-    {
-        playerRb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-    }
-    
+
     [ClientRpc]
     private void NotifyJumpClientRpc()
     {
@@ -69,12 +66,9 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
         ApplyJump();
     }
 
-    public void FixedUpdateTick()
+    private void ApplyJump()
     {
-        if (!IsOwner) return;
-
-        ApplyCustomGravity();
-        Move();
+        playerRb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
     }
 
     private void ApplyCustomGravity()
@@ -96,7 +90,7 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
         Vector3 forward = GetFlattenedDirection(cameraTransform.forward);
         Vector3 right = GetFlattenedDirection(cameraTransform.right);
         Vector3 moveDirection = forward * inputDirection.y + right * inputDirection.x;
-        return moveDirection.normalized * movementSpeed;
+        return moveDirection.normalized * (movementSpeed * playerNetwork.GetSpeedMultiplier());
     }
 
     private Vector3 GetFlattenedDirection(Vector3 direction)

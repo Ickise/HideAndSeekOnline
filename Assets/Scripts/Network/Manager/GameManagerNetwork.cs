@@ -12,6 +12,8 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField] private NetworkManager networkManager;
     [SerializeField] private UIManagerNetwork uiManagerNetwork;
     
+    [SerializeField, Header("Settings")] private string sceneName = "Game";
+    
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
 
@@ -56,7 +58,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
             ShowLoadingUIClientRpc();
 
-            networkManager.SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            networkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
             networkManager.SceneManager.OnLoadComplete += OnSceneLoaded;
         }
     }
@@ -116,7 +118,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
 
         gameTimer.Value = 300f;
-        Debug.Log("SetupGame terminé. Le jeu commence.");
+        Debug.Log("SetupGame terminé, le jeu commence");
     }
 
     public void CheckGameEnd()
@@ -180,7 +182,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     }
 
     [ClientRpc]
-    public void StartGameClientRpc()
+    private void StartGameClientRpc()
     {
         if (uiManagerNetwork != null)
         {

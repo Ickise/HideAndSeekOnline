@@ -10,9 +10,10 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private NetworkManager networkManager;
     [SerializeField] private UIManagerNetwork uiManagerNetwork;
-    
+
     [SerializeField, Header("Settings")] private string sceneName = "Game";
-    
+    [SerializeField] private List<Vector3> spawnPoints;
+
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
 
@@ -69,11 +70,8 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
     public void RegisterPlayer(PlayerNetwork player)
     {
-        if (IsServer)
-        {
-            players.Add(player);
-            player.ForceApplyClassServerRpc();
-        }
+        players.Add(player);
+        player.ForceApplyClassServerRpc();
     }
 
     private void OnSceneLoaded(ulong clientId, string sceneName, LoadSceneMode loadSceneMode)
@@ -95,6 +93,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
             if (!clientsLoaded.Contains(client.ClientId))
                 return false;
         }
+
         return true;
     }
 
@@ -107,15 +106,23 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         int seekerCount = Mathf.Max(1, players.Count / LobbyCreateUI.Instance.GetMaxPlayers());
         List<PlayerNetwork> shuffledPlayers = new List<PlayerNetwork>(players);
+        List<Vector3> availableSpawnPoints = new List<Vector3>(spawnPoints);
+
         shuffledPlayers.Shuffle();
 
         for (int i = 0; i < shuffledPlayers.Count; i++)
         {
             PlayerRole role = i < seekerCount ? PlayerRole.Seeker : PlayerRole.Hider;
             shuffledPlayers[i].SetRole(role);
+
+            Vector3 spawnPoint = availableSpawnPoints[Random.Range(0, availableSpawnPoints.Count)];
+            availableSpawnPoints.Remove(spawnPoint);
+
+            shuffledPlayers[i].transform.position = spawnPoint;
         }
 
         gameTimer.Value = 300f;
+
         Debug.Log("SetupGame terminé, le jeu commence");
     }
 

@@ -1693,6 +1693,11 @@ MonoBehaviour:
   networkManager: {fileID: 402652813}
   uiManagerNetwork: {fileID: 1399349507}
   sceneName: Game
+  spawnPoints:
+  - {x: 10, y: 0.5, z: 50}
+  - {x: -9, y: 0.5, z: 47}
+  - {x: -9, y: 0.5, z: 69}
+  - {x: 10, y: 0.5, z: 69}
 --- !u!114 &214267204
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8410,6 +8415,7 @@ MonoBehaviour:
   publicPrivateText: {fileID: 401594857}
   maxPlayersText: {fileID: 1532923140}
   gameModeText: {fileID: 907874256}
+  maxPlayers: 4
 --- !u!1 &1268227763
 GameObject:
   m_ObjectHideFlags: 0

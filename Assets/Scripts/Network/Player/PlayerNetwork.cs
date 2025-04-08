@@ -10,7 +10,7 @@ public class PlayerNetwork : NetworkBehaviour
     [SerializeField] private ClassDatabase classDatabase;
     [SerializeField] private SkinnedMeshRenderer hiderSkinnedMeshRenderer;
     [SerializeField] private SkinnedMeshRenderer seekerSkinnedMeshRenderer;
-    
+
     private float currentSpeedMultiplier = 1f;
     private PlayerClass playerClass;
 
@@ -28,19 +28,15 @@ public class PlayerNetwork : NetworkBehaviour
         _uiManagerNetwork = UIManagerNetwork.instance;
 
         gameManagerNetwork = GameManagerNetwork.instance;
-        if (gameManagerNetwork == null)
-        {
-            Debug.LogError("GameManagerNetwork instance is null!");
-        }
     }
 
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
+        gameManagerNetwork.RegisterPlayer(this);
 
         if (IsOwner)
         {
-            gameManagerNetwork.RegisterPlayer(this);
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
 
             Debug.Log($"[Client] Calling SelectClassServerRpc with class {chosenClass}");
@@ -188,7 +184,6 @@ public class PlayerNetwork : NetworkBehaviour
                 Debug.LogError("Unknown class type");
                 return null;
         }
-        
     }
 
 

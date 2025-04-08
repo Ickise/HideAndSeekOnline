@@ -3,13 +3,16 @@ using UnityEngine;
 
 public class PlayerNetwork : NetworkBehaviour
 {
-    [SerializeField] private Material seekerSkin;
-    [SerializeField] private Material hiderSkin;
-    [SerializeField] private MeshRenderer meshRenderer;
+    [SerializeField] private GameObject hiderSkin;
+    [SerializeField] private GameObject seekerSkin;
     [SerializeField] private ClassDatabase classDatabase;
-
+    [SerializeField] private SkinnedMeshRenderer hiderSkinnedMeshRenderer;
+    [SerializeField] private SkinnedMeshRenderer seekerSkinnedMeshRenderer;
     private float currentSpeedMultiplier = 1f;
     private PlayerClass playerClass;
+
+    private GameObject playerSkin;
+    private SkinnedMeshRenderer playerSkinnedMeshRenderer;
 
     private GameManagerNetwork gameManagerNetwork;
     private UIManagerNetwork _uiManagerNetwork;
@@ -34,35 +37,27 @@ public class PlayerNetwork : NetworkBehaviour
 
         if (IsOwner)
         {
+            gameManagerNetwork.RegisterPlayer(this);
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
 
             Debug.Log($"[Client] Calling SelectClassServerRpc with class {chosenClass}");
             SelectClassServerRpc(chosenClass);
-            if (gameManagerNetwork != null)
-            {
-                gameManagerNetwork.RegisterPlayer(this);
-            }
-            else
-            {
-                Debug.LogError("GameManagerNetwork is null in OnNetworkSpawn");
-            }
         }
         else
         {
             ForceApplyClassServerRpc();
         }
+
+        InitializeAppearance();
     }
-    
-    public void UpdateAppearance()
+
+    public void InitializeAppearance()
     {
-        if (playerRole.Value == PlayerRole.Hider)
-        {
-            meshRenderer.material = hiderSkin;
-        }
-        else
-        {
-            meshRenderer.material = seekerSkin;
-        }
+        playerSkin = playerRole.Value == PlayerRole.Hider ? hiderSkin : seekerSkin;
+        playerSkin.SetActive(true);
+
+        playerSkinnedMeshRenderer =
+            playerRole.Value == PlayerRole.Hider ? hiderSkinnedMeshRenderer : seekerSkinnedMeshRenderer;
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -82,7 +77,6 @@ public class PlayerNetwork : NetworkBehaviour
 
         if (playerClass != null)
         {
-            ChangeSkin(playerClass.Skin);
             ApplyClassEffectsClientRpc(classType);
         }
         else
@@ -97,8 +91,6 @@ public class PlayerNetwork : NetworkBehaviour
         Debug.Log($"[Client] ApplyClassEffectsClientRpc called with class {classType}");
 
         playerClass = CreateClass(classType);
-        if (playerClass != null)
-            ChangeSkin(playerClass.Skin);
 
         if (IsOwner)
         {
@@ -108,13 +100,14 @@ public class PlayerNetwork : NetworkBehaviour
             _uiManagerNetwork.UpdateAbilityUI(classDatabase.GetClassData(classType)?.abilityIcon);
         }
 
-        UpdateAppearance();
+        InitializeAppearance();
+        ChangeSkin(playerClass.Skin);
     }
 
 
     protected virtual void ChangeSkin(Material skin)
     {
-        meshRenderer.material = skin;
+        playerSkinnedMeshRenderer.material = skin;
     }
 
     public void UseAbilityEvent()
@@ -151,7 +144,7 @@ public class PlayerNetwork : NetworkBehaviour
     {
         currentSpeedMultiplier = multiplier;
     }
-    
+
     public float GetSpeedMultiplier()
     {
         return currentSpeedMultiplier;
@@ -192,6 +185,7 @@ public class PlayerNetwork : NetworkBehaviour
                 Debug.LogError("Unknown class type");
                 return null;
         }
+        
     }
 
 
@@ -199,11 +193,11 @@ public class PlayerNetwork : NetworkBehaviour
     {
         if (isInvisible)
         {
-            meshRenderer.enabled = false;
+            playerSkin.SetActive(false);
         }
         else
         {
-            meshRenderer.enabled = true;
+            playerSkin.SetActive(true);
         }
     }
 }

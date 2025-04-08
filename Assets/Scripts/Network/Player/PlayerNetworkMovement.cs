@@ -24,12 +24,11 @@ public class PlayerNetworkMovement : NetworkBehaviour, IFixedUpdate
 
     public override void OnNetworkSpawn()
     {
-        base.OnNetworkSpawn();
+        mainCamera.SetActive(IsOwner);
 
         if (IsOwner)
         {
             UpdateManager.RegisterFixedUpdate(this);
-            mainCamera.SetActive(IsOwner);
             cameraManager.Setup(transform, cameraPivot);
         }
     }

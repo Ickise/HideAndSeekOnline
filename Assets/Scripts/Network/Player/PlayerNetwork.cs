@@ -3,11 +3,14 @@ using UnityEngine;
 
 public class PlayerNetwork : NetworkBehaviour
 {
-    [SerializeField] private GameObject hiderSkin;
+    public float Health = 100; // à modifier
+
+    [SerializeField, Header("References")] private GameObject hiderSkin;
     [SerializeField] private GameObject seekerSkin;
     [SerializeField] private ClassDatabase classDatabase;
     [SerializeField] private SkinnedMeshRenderer hiderSkinnedMeshRenderer;
     [SerializeField] private SkinnedMeshRenderer seekerSkinnedMeshRenderer;
+    
     private float currentSpeedMultiplier = 1f;
     private PlayerClass playerClass;
 

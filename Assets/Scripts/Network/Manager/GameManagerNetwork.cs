@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using UnityEngine;
@@ -150,7 +151,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
 
         gameTimer.Value = 300f;
-        
+
         StartGameClientRpc();
 
         Debug.Log("Réinitialisation et configuration du jeu terminées");
@@ -176,6 +177,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         if (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsClient)
         {
+            // AuthenticationService.Instance.DeleteAccountAsync(); 
             NetworkManager.Singleton.Shutdown();
         }
 
@@ -189,18 +191,11 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         Debug.Log("Game reset complete.");
     }
 
-    public async void SignOutPlayer()
+    public void SignOutPlayer()
     {
-        if (AuthenticationService.Instance.IsSignedIn)
-        {
-            InitializationOptions initializationOptions = new InitializationOptions();
+        AuthenticationService.Instance.SignedOut += () => { Debug.Log("Signed out successfully."); };
 
-            await UnityServices.InitializeAsync(initializationOptions);
-
-            AuthenticationService.Instance.SignedOut += () => { Debug.Log("Signed out successfully."); };
-
-            AuthenticationService.Instance.SignOut();
-        }
+        AuthenticationService.Instance.SignOut();
     }
 
     private void EndGame(bool seekersWin)

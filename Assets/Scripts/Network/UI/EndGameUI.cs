@@ -6,14 +6,16 @@ using UnityEngine.SceneManagement;
 public class EndGameUI : MonoBehaviour
 {
     [SerializeField, Header("References")] private TextMeshProUGUI winnerText;
-    [SerializeField] private string menuSceneName = "Menu";
+    
+    [SerializeField, Header("Settings")] private string menuSceneName = "Menu";
+    [SerializeField] private string gameSceneName = "Game";
 
     public void OnReplayButton()
     {
-        if (NetworkManager.Singleton.IsHost)
-        {
-            NetworkManager.Singleton.SceneManager.LoadScene("Game", LoadSceneMode.Single);
-        }
+        if (!NetworkManager.Singleton.IsHost) return;
+        
+        UIManagerNetwork.instance.ResetUI();
+        GameManagerNetwork.instance.StartGame();
     }
 
     public void UpdateWinnerText(string text)
@@ -24,20 +26,10 @@ public class EndGameUI : MonoBehaviour
         }
     }
 
-    public void OnReadyButton()
-    {
-        if (NetworkManager.Singleton.LocalClientId != null)
-        {
-            GameManagerNetwork.instance.ResetGame();
-            UIManagerNetwork.instance.ResetUI();
-            GameManagerNetwork.instance.StartGame();
-        }
-    }
-    
     public void OnQuitButton()
     {
         GameManagerNetwork.instance.ResetGame();
-
+        
         GameManagerNetwork.instance.SignOutPlayer();
 
         UIManagerNetwork.instance.ResetUI();

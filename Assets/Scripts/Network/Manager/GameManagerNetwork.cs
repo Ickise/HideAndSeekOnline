@@ -201,9 +201,18 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         if (uiManagerNetwork != null)
         {
             string winnerMessage = seekersWin ? "Seekers Win!" : "Hiders Win!";
-            uiManagerNetwork.UpdateWinnerTextClientRpc(winnerMessage);
+            UpdateWinnerTextForAllClientRpc(winnerMessage);
 
             ShowEndGameUIClientRpc();
+        }
+    }
+    
+    [ClientRpc]
+    private void UpdateWinnerTextForAllClientRpc(string winnerMessage)
+    {
+        if (uiManagerNetwork != null)
+        {
+            uiManagerNetwork.UpdateWinnerTextClientRpc(winnerMessage);
         }
     }
 

@@ -46,7 +46,7 @@ public class UIManagerNetwork : MonoBehaviour
         }
     }
 
-    public void HideAll()
+    private void HideAll()
     {
         loadingUI.SetActive(false);
         inGameUI.SetActive(false);

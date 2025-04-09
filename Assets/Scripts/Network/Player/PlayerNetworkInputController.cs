@@ -62,7 +62,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
     {
         hiderTransformation.TryTransform();
     }
-    
+
     private void OnAttackEvent()
     {
         if (playerNetwork.GetRole() != PlayerRole.Seeker) return;
@@ -73,7 +73,8 @@ public class PlayerNetworkInputController : NetworkBehaviour
     [ServerRpc]
     private void RequestAttackServerRpc()
     {
-        GameObject attackCollider = Instantiate(attackColliderPrefab, transform.position + transform.forward * attackRange, Quaternion.identity);
+        GameObject attackCollider = Instantiate(attackColliderPrefab,
+            transform.position + transform.forward * attackRange, Quaternion.identity);
         attackCollider.GetComponent<SeekerAttackCollider>().Initialize(this, attackDamage, selfDamage);
         Destroy(attackCollider, attackDuration);
     }

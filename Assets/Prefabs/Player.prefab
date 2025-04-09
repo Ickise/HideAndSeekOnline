@@ -427,6 +427,7 @@ MonoBehaviour:
   classDatabase: {fileID: 11400000, guid: f4a5006301eafb64d88376a6c6825864, type: 2}
   hiderSkinnedMeshRenderer: {fileID: 2522696893483792231}
   seekerSkinnedMeshRenderer: {fileID: 1670439889313864932}
+  playerVisual: {fileID: 4927391698114045115}
 --- !u!114 &7091212462259189575
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -547,6 +548,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4dd7a06eb867be34db1795152b5c583c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   playerNetwork: {fileID: 8766877571379827177}
   baseSkin: {fileID: 6204432028873062795}
   transformedSkin: {fileID: 334847686993240255}

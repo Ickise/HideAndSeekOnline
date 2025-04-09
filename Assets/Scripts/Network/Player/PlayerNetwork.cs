@@ -10,11 +10,11 @@ public class PlayerNetwork : NetworkBehaviour
     [SerializeField] private ClassDatabase classDatabase;
     [SerializeField] private SkinnedMeshRenderer hiderSkinnedMeshRenderer;
     [SerializeField] private SkinnedMeshRenderer seekerSkinnedMeshRenderer;
+    [SerializeField] private GameObject playerVisual;
 
     private float currentSpeedMultiplier = 1f;
     private PlayerClass playerClass;
 
-    private GameObject playerSkin;
     private SkinnedMeshRenderer playerSkinnedMeshRenderer;
 
     private GameManagerNetwork gameManagerNetwork;
@@ -50,9 +50,8 @@ public class PlayerNetwork : NetworkBehaviour
         InitializeAppearance();
     }
 
-    public void InitializeAppearance()
+    private void InitializeAppearance()
     {
-        playerSkin = playerRole.Value == PlayerRole.Hider ? hiderSkin : seekerSkin;
         hiderSkin.SetActive(playerRole.Value == PlayerRole.Hider);
         seekerSkin.SetActive(playerRole.Value == PlayerRole.Seeker);
 
@@ -192,11 +191,11 @@ public class PlayerNetwork : NetworkBehaviour
     {
         if (isInvisible)
         {
-            playerSkin.SetActive(false);
+            playerVisual.SetActive(false);
         }
         else
         {
-            playerSkin.SetActive(true);
+            playerVisual.SetActive(true);
         }
     }
 }

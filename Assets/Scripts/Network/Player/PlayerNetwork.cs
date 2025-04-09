@@ -21,8 +21,6 @@ public class PlayerNetwork : NetworkBehaviour
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
     
-    private float Health = 100; 
-
     private void OnEnable()
     {
         _uiManagerNetwork = UIManagerNetwork.instance;

@@ -8,6 +8,7 @@ public class UIManagerNetwork : MonoBehaviour
     [SerializeField] private GameObject loadingUI;
     [SerializeField] private GameObject inGameUI;
     [SerializeField] private AbilityUI abilityUI;
+    [SerializeField] private HealthBar healthBar;
     
     private void Awake()
     {
@@ -61,5 +62,13 @@ public class UIManagerNetwork : MonoBehaviour
     {
         loadingUI.SetActive(false);
         inGameUI.SetActive(true);
+    }
+    
+    public void InitializeHealthBar(PlayerHealth playerHealth)
+    {
+        if (healthBar != null)
+        {
+            healthBar.Initialize(playerHealth);
+        }
     }
 }

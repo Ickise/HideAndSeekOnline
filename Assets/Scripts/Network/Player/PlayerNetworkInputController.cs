@@ -1,13 +1,18 @@
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class PlayerNetworkInputController : NetworkBehaviour
 {
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private PlayerNetworkMovement playerMovement;
     [SerializeField] private PlayerNetwork playerNetwork;
-    [FormerlySerializedAs("hiderTransformationHandler")] [SerializeField] private HiderTransformation hiderTransformation;
+    [SerializeField] private HiderTransformation hiderTransformation;
+    [SerializeField] private GameObject attackColliderPrefab;
+
+    [SerializeField, Header("Settings")] private float attackDamage = 20f;
+    [SerializeField] private float selfDamage = 10f;
+    [SerializeField] private float attackRange = 2f;
+    [SerializeField] private float attackDuration = 0.5f;
 
     public override void OnNetworkSpawn()
     {
@@ -21,6 +26,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
         inputReader.OnJumpEvent += OnJumpEvent;
         inputReader.OnAbilityEvent += OnAbilityEvent;
         inputReader.OnHideEvent += OnHideEvent;
+        inputReader.OnAttackEvent += OnAttackEvent;
     }
 
     public override void OnNetworkDespawn()
@@ -31,6 +37,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
             inputReader.OnJumpEvent -= OnJumpEvent;
             inputReader.OnAbilityEvent -= OnAbilityEvent;
             inputReader.OnHideEvent -= OnHideEvent;
+            inputReader.OnAttackEvent -= OnAttackEvent;
         }
     }
 
@@ -54,6 +61,20 @@ public class PlayerNetworkInputController : NetworkBehaviour
     private void OnHideEvent()
     {
         hiderTransformation.TryTransform();
-        Debug.Log("l'input de hide a été reçu");
+    }
+    
+    private void OnAttackEvent()
+    {
+        if (playerNetwork.GetRole() != PlayerRole.Seeker) return;
+
+        RequestAttackServerRpc();
+    }
+
+    [ServerRpc]
+    private void RequestAttackServerRpc()
+    {
+        GameObject attackCollider = Instantiate(attackColliderPrefab, transform.position + transform.forward * attackRange, Quaternion.identity);
+        attackCollider.GetComponent<SeekerAttackCollider>().Initialize(this, attackDamage, selfDamage);
+        Destroy(attackCollider, attackDuration);
     }
 }

@@ -1,27 +1,38 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(Image))]
-public class HealthBar : MonoBehaviour
+public class HealthBar : MonoBehaviour, IUpdate
 {
-    private Image _slider;
+    [SerializeField] private Image fillImage;
 
-    [Header("Player")]
-    [SerializeField] private PlayerNetwork player;
+    private PlayerHealth playerHealth;
 
-    [Header("Slider parts")]
-    public Image HeartImage;
-
-    void Start()
+    private void OnEnable()
     {
-        _slider = GetComponent<Image>();
-        HeartImage.material.SetFloat("_GrayscaleAmount", 0);
+        UpdateManager.RegisterUpdate(this);
+    }
+    
+    private void OnDisable()
+    {
+        UpdateManager.UnregisterUpdate(this);
     }
 
-    void Update()
+    public void Initialize(PlayerHealth health)
     {
-        _slider.fillAmount = player.Health / 100;
-        if(_slider.fillAmount == 0)
-        HeartImage.material.SetFloat("_GrayscaleAmount", 1);
+        playerHealth = health;
+        UpdateHealthBar();
+    }
+
+    private void UpdateHealthBar()
+    {
+        fillImage.fillAmount = playerHealth.GetHealth() / playerHealth.GetMaxHealth();
+    }
+
+    public void UpdateTick()
+    {
+        if (playerHealth != null)
+        {
+            UpdateHealthBar();
+        }
     }
 }

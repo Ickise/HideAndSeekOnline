@@ -323,6 +323,7 @@ GameObject:
   - component: {fileID: 7804541391504103845}
   - component: {fileID: 2809450471114362469}
   - component: {fileID: 3130866011115117238}
+  - component: {fileID: 7086820172117002789}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -421,7 +422,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
-  Health: 100
   hiderSkin: {fileID: 6204432028873062795}
   seekerSkin: {fileID: 5193842363701004595}
   classDatabase: {fileID: 11400000, guid: f4a5006301eafb64d88376a6c6825864, type: 2}
@@ -536,6 +536,11 @@ MonoBehaviour:
   playerMovement: {fileID: 7091212462259189575}
   playerNetwork: {fileID: 8766877571379827177}
   hiderTransformation: {fileID: 3130866011115117238}
+  attackColliderPrefab: {fileID: 5293292705501213233, guid: cd58441adb1a44749b53a7be88a33452, type: 3}
+  attackDamage: 20
+  selfDamage: 10
+  attackRange: 2
+  attackDuration: 0.5
 --- !u!114 &3130866011115117238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -556,6 +561,20 @@ MonoBehaviour:
   transformedMeshFilter: {fileID: 8179244664083182994}
   transformedMeshRenderer: {fileID: 57069360851725978}
   raycastDistance: 20
+--- !u!114 &7086820172117002789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3853574253987031401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0b52f7f67d78ce43b3ea5daa1140d5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxHealth: 100
 --- !u!1 &4927391698114045115
 GameObject:
   m_ObjectHideFlags: 0

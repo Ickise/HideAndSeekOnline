@@ -1,4 +1,3 @@
-using System;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -9,6 +8,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
     [SerializeField] private PlayerNetwork playerNetwork;
     [SerializeField] private HiderTransformation hiderTransformation;
     [SerializeField] private GameObject attackColliderPrefab;
+    [SerializeField] private GameObject playerVisuals;
 
     [SerializeField, Header("Settings")] private float attackDamage = 20f;
     [SerializeField] private float selfDamage = 10f;
@@ -83,9 +83,20 @@ public class PlayerNetworkInputController : NetworkBehaviour
     [ServerRpc]
     private void RequestAttackServerRpc()
     {
-        GameObject attackCollider = Instantiate(attackColliderPrefab,
-            transform.position + transform.forward * attackRange, Quaternion.identity);
+        Transform visualTransform = playerVisuals.transform;
+
+        if (visualTransform == null)
+        {
+            Debug.LogError("PlayerVisuals not found!");
+            return;
+        }
+
+        Vector3 forwardDirection = visualTransform.forward;
+        Vector3 spawnPosition = visualTransform.position + forwardDirection * attackRange;
+
+        GameObject attackCollider = Instantiate(attackColliderPrefab, spawnPosition, visualTransform.rotation);
         attackCollider.GetComponent<SeekerAttackCollider>().Initialize(this, attackDamage, selfDamage);
+
         Destroy(attackCollider, attackDuration);
     }
 }

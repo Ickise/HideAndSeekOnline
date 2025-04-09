@@ -529,6 +529,7 @@ MonoBehaviour:
   playerNetwork: {fileID: 8766877571379827177}
   hiderTransformation: {fileID: 3130866011115117238}
   attackColliderPrefab: {fileID: 5293292705501213233, guid: cd58441adb1a44749b53a7be88a33452, type: 3}
+  playerVisuals: {fileID: 4927391698114045115}
   attackDamage: 20
   selfDamage: 10
   attackRange: 2

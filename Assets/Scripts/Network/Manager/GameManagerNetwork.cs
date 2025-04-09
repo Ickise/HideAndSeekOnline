@@ -10,11 +10,13 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private NetworkManager networkManager;
     [SerializeField] private UIManagerNetwork uiManagerNetwork;
-
+    
     [SerializeField, Header("Settings")] private string sceneName = "Game";
-
+  
+    private List<PlayerNetwork> activePlayers = new List<PlayerNetwork>();
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
+    private HashSet<ulong> readyPlayers = new HashSet<ulong>();
 
     private NetworkVariable<float> gameTimer = new NetworkVariable<float>(300f);
 
@@ -32,7 +34,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
         else
         {
-            Debug.LogError("Instance déjà existante");
             Destroy(gameObject);
         }
     }
@@ -47,6 +48,52 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         UpdateManager.UnregisterUpdate(this);
         inputReader.DisablePlayerInputs();
+    }
+    
+
+    public void RegisterPlayer(PlayerNetwork player)
+    {
+        players.Add(player);
+        activePlayers.Add(player);
+        Debug.Log($"Player {player.OwnerClientId} registered. Total players: {players.Count}");
+        player.ForceApplyClassServerRpc();
+    }
+
+    public void UnregisterPlayer(PlayerNetwork player)
+    {
+        if (activePlayers.Contains(player))
+        {
+            activePlayers.Remove(player);
+            Debug.Log($"Player {player.OwnerClientId} unregistered. Active players: {activePlayers.Count}");
+        }
+    }
+
+    public void CheckGameEnd()
+    {
+        Debug.Log("Checking game end conditions...");
+        int hidersRemaining = 0;
+        int seekersCount = 0;
+
+        foreach (var player in activePlayers)
+        {
+            if (player.GetRole() == PlayerRole.Hider)
+            {
+                hidersRemaining++;
+            }
+            else if (player.GetRole() == PlayerRole.Seeker)
+            {
+                seekersCount++;
+            }
+        }
+
+        if (hidersRemaining == 0)
+        {
+            EndGame(true); // Les Seekers gagnent
+        }
+        else if (seekersCount == 0)
+        {
+            EndGame(false); // Les Hiders gagnent
+        }
     }
 
     public void StartGame()
@@ -66,14 +113,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         return gameTimer.Value;
     }
-
-    public void RegisterPlayer(PlayerNetwork player)
-    {
-        players.Add(player);
-        Debug.Log($"Player {player.OwnerClientId} registered. Total players: {players.Count}");
-        player.ForceApplyClassServerRpc();
-    }
-
+    
     private void OnSceneLoaded(ulong clientId, string sceneName, LoadSceneMode loadSceneMode)
     {
         Debug.Log($"Client {clientId} a chargé la scène {sceneName}");
@@ -119,29 +159,27 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         Debug.Log("SetupGame terminé, positions définies manuellement.");
     }
-
-    public void CheckGameEnd()
-    {
-        int hidersRemaining = 0;
-        int seekersCount = 0;
-
-        foreach (var player in players)
-        {
-            if (player.GetRole() == PlayerRole.Hider)
-                hidersRemaining++;
-            else
-                seekersCount++;
-        }
-
-        if (hidersRemaining == 0)
-        {
-            EndGame(true);
-        }
-    }
-
+    
     private void EndGame(bool seekersWin)
     {
         Debug.Log(seekersWin ? "Seekers win!" : "Hiders win!");
+
+        if (uiManagerNetwork != null)
+        {
+            string winnerMessage = seekersWin ? "Seekers Win!" : "Hiders Win!";
+            uiManagerNetwork.UpdateWinnerTextClientRpc(winnerMessage);
+
+            ShowEndGameUIClientRpc();
+        }
+    }
+
+    [ClientRpc]
+    private void ShowEndGameUIClientRpc()
+    {
+        if (uiManagerNetwork != null)
+        {
+            uiManagerNetwork.ShowEndGameUI();
+        }
     }
 
     public void SetHostGame()
@@ -169,6 +207,18 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     public void UpdateTick()
     {
         UpdateTimer();
+    }
+    
+    
+    [ServerRpc(RequireOwnership = false)]
+    public void SetPlayerReadyServerRpc(ulong clientId)
+    {
+        readyPlayers.Add(clientId);
+
+        if (readyPlayers.Count == players.Count)
+        {
+            NetworkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+        }
     }
 
     [ClientRpc]

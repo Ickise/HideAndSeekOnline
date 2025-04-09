@@ -4,6 +4,12 @@ using UnityEngine;
 public class PlayerHealth : NetworkBehaviour
 {
     [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private Camera spectatorCamera;
+    [SerializeField] private GameObject playerCameraParent;
+    [SerializeField] private GameObject playerVisuals;
+    [SerializeField] private Collider playerCollider;
+    [SerializeField] private PlayerNetwork playerNetwork;
+    [SerializeField] private PlayerNetworkInputController playerNetworkInputController;
 
     private NetworkVariable<float> currentHealth = new NetworkVariable<float>(
         100f,
@@ -51,6 +57,28 @@ public class PlayerHealth : NetworkBehaviour
 
     private void HandleDeath()
     {
-        Debug.Log($"Player {OwnerClientId} has died.");
+        Debug.Log($"Player {OwnerClientId} has died");
+
+        if (!IsServer) return;
+
+        GameManagerNetwork.instance.UnregisterPlayer(playerNetwork);
+        
+        GameManagerNetwork.instance.CheckGameEnd();
+
+        HandleDeathClientRpc();
+    }
+
+    [ClientRpc]
+    private void HandleDeathClientRpc()
+    {
+        Debug.Log($"Updating death state for player {OwnerClientId} on all clients");
+
+        playerVisuals.SetActive(false);
+        playerCollider.enabled = false;
+
+        if (!IsOwner) return;
+        playerNetworkInputController.enabled = false;
+        playerCameraParent.SetActive(false);
+        spectatorCamera.gameObject.SetActive(true);
     }
 }

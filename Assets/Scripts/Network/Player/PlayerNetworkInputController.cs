@@ -1,3 +1,4 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -39,6 +40,15 @@ public class PlayerNetworkInputController : NetworkBehaviour
             inputReader.OnHideEvent -= OnHideEvent;
             inputReader.OnAttackEvent -= OnAttackEvent;
         }
+    }
+
+    private void OnDisable()
+    {
+        inputReader.OnMoveEvent -= OnMoveEvent;
+        inputReader.OnJumpEvent -= OnJumpEvent;
+        inputReader.OnAbilityEvent -= OnAbilityEvent;
+        inputReader.OnHideEvent -= OnHideEvent;
+        inputReader.OnAttackEvent -= OnAttackEvent;
     }
 
     private void OnMoveEvent(Vector2 movement)

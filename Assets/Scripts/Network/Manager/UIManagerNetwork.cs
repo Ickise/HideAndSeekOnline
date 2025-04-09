@@ -1,18 +1,22 @@
+using Unity.Netcode;
 using UnityEngine;
 
 public class UIManagerNetwork : MonoBehaviour
 {
     public static UIManagerNetwork instance;
 
-    [Header("References")]
-    [SerializeField] private GameObject loadingUI;
+    [Header("References")] [SerializeField]
+    private GameObject loadingUI;
+
     [SerializeField] private GameObject inGameUI;
     [SerializeField] private AbilityUI abilityUI;
     [SerializeField] private HealthBar healthBar;
-    
+    [SerializeField] private GameObject endGameUIScreen;
+    [SerializeField] private EndGameUI endGameUI;
+
     private void Awake()
     {
-       Initialize();
+        Initialize();
     }
 
     private void Initialize()
@@ -27,9 +31,9 @@ public class UIManagerNetwork : MonoBehaviour
         else
         {
             Destroy(gameObject);
-        } 
+        }
     }
-    
+
     public void UpdateAbilityUI(Sprite icon)
     {
         if (abilityUI != null)
@@ -37,7 +41,7 @@ public class UIManagerNetwork : MonoBehaviour
             abilityUI.SetIcon(icon);
         }
     }
-    
+
     public void InitializeAbilityUI(IAbility ability)
     {
         if (abilityUI != null)
@@ -50,6 +54,16 @@ public class UIManagerNetwork : MonoBehaviour
     {
         loadingUI.SetActive(false);
         inGameUI.SetActive(false);
+        endGameUIScreen.SetActive(false);
+    }
+
+    public void ShowEndGameUI()
+    {
+        if (endGameUI != null)
+        {
+            inGameUI.SetActive(false);
+            endGameUIScreen.SetActive(true);
+        }
     }
 
     public void TransitionToLoading()
@@ -64,11 +78,24 @@ public class UIManagerNetwork : MonoBehaviour
         inGameUI.SetActive(true);
     }
     
+    public void TransitionToMenu()
+    {
+        loadingUI.SetActive(false);
+        endGameUIScreen.SetActive(false);
+        inGameUI.SetActive(true);
+    }
+
     public void InitializeHealthBar(PlayerHealth playerHealth)
     {
         if (healthBar != null)
         {
             healthBar.Initialize(playerHealth);
         }
+    }
+
+    [ClientRpc]
+    public void UpdateWinnerTextClientRpc(string text)
+    {
+        endGameUI.UpdateWinnerText(text);
     }
 }

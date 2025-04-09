@@ -14,7 +14,14 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField] private GameObject playerPrefab;
 
     [SerializeField, Header("Settings")] private string sceneName = "Game";
-
+    private List<Vector3> spawnPositions = new List<Vector3>
+    {
+        new Vector3(-12f, -13.5f, -13f),
+        new Vector3(7.5f, -13.5f, -13f),
+        new Vector3(-7.5f, -13.5f, 10.5f),
+        new Vector3(-12f, -13.5f, 10.5f),
+    };
+    
     private List<PlayerNetwork> activePlayers = new List<PlayerNetwork>();
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
@@ -123,10 +130,22 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         players.Clear();
         activePlayers.Clear();
+        
+        List<Vector3> availablePositions = new List<Vector3>(spawnPositions);
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
         {
-            GameObject newPlayerObject = Instantiate(playerPrefab);
+            if (availablePositions.Count == 0)
+            {
+                Debug.LogError("Not enough spawn positions for all players!");
+                return;
+            }
+            
+            int randomIndex = Random.Range(0, availablePositions.Count);
+            Vector3 spawnPosition = availablePositions[randomIndex];
+            availablePositions.RemoveAt(randomIndex);
+            
+            GameObject newPlayerObject = Instantiate(playerPrefab, spawnPosition, Quaternion.identity);
             PlayerNetwork newPlayer = newPlayerObject.GetComponent<PlayerNetwork>();
 
             newPlayerObject.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);

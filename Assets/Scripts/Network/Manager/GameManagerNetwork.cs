@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,7 +12,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField] private UIManagerNetwork uiManagerNetwork;
 
     [SerializeField, Header("Settings")] private string sceneName = "Game";
-    [SerializeField] private List<Vector3> spawnPoints;
 
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
@@ -107,51 +105,19 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
 
         int seekerCount = Mathf.Max(1, players.Count / LobbyCreateUI.Instance.GetMaxPlayers());
-        List<PlayerNetwork> shuffledPlayers = new List<PlayerNetwork>(players);
-        List<Vector3> availableSpawnPoints = new List<Vector3>(spawnPoints);
 
-        shuffledPlayers.Shuffle();
+        PlayerRole[] playerRoles = new PlayerRole[players.Count];
 
-        PlayerRole[] roles = new PlayerRole[shuffledPlayers.Count];
-        for (int i = 0; i < shuffledPlayers.Count; i++)
+        for (int i = 0; i < players.Count; i++)
         {
             PlayerRole role = i < seekerCount ? PlayerRole.Seeker : PlayerRole.Hider;
-            shuffledPlayers[i].SetRole(role);
-            roles[i] = role;
-
-            Vector3 spawnPoint = availableSpawnPoints[Random.Range(0, availableSpawnPoints.Count)];
-            availableSpawnPoints.Remove(spawnPoint);
-
-            shuffledPlayers[i].transform.position = spawnPoint;
+            players[i].SetRole(role);
+            playerRoles[i] = role;
         }
-
-        Vector3[] positions = shuffledPlayers.Select(p => p.transform.position).ToArray();
-        SyncPlayerPositionsClientRpc(positions);
-
-        SyncPlayerAppearancesClientRpc(roles);
 
         gameTimer.Value = 300f;
 
-        Debug.Log("SetupGame terminé, le jeu commence");
-    }
-
-    [ClientRpc]
-    private void SyncPlayerPositionsClientRpc(Vector3[] positions)
-    {
-        for (int i = 0; i < players.Count; i++)
-        {
-            players[i].transform.position = positions[i];
-        }
-    }
-
-    [ClientRpc]
-    private void SyncPlayerAppearancesClientRpc(PlayerRole[] roles)
-    {
-        for (int i = 0; i < players.Count; i++)
-        {
-            players[i].SetRole(roles[i]);
-            players[i].InitializeAppearance();
-        }
+        Debug.Log("SetupGame terminé, positions définies manuellement.");
     }
 
     public void CheckGameEnd()

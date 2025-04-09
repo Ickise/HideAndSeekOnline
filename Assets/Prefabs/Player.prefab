@@ -392,9 +392,9 @@ MonoBehaviour:
   SyncPositionX: 1
   SyncPositionY: 1
   SyncPositionZ: 1
-  SyncRotAngleX: 1
-  SyncRotAngleY: 1
-  SyncRotAngleZ: 1
+  SyncRotAngleX: 0
+  SyncRotAngleY: 0
+  SyncRotAngleZ: 0
   SyncScaleX: 0
   SyncScaleY: 0
   SyncScaleZ: 0
@@ -534,7 +534,7 @@ MonoBehaviour:
   inputReader: {fileID: 11400000, guid: 6610aa9de0959ba41926b11ba6700734, type: 2}
   playerMovement: {fileID: 7091212462259189575}
   playerNetwork: {fileID: 8766877571379827177}
-  hiderTransformationHandler: {fileID: 3130866011115117238}
+  hiderTransformation: {fileID: 3130866011115117238}
 --- !u!114 &3130866011115117238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -564,6 +564,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5869401643946383087}
   - component: {fileID: 6289484717718959465}
+  - component: {fileID: 7423031946223410859}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -601,8 +602,45 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47ced5a043009594999e72f7bba88a6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   cameraPivot: {fileID: 6946004819791741945}
   rotationSpeed: 10
+--- !u!114 &7423031946223410859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4927391698114045115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e96cb6065543e43c4a752faaa1468eb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkTransformExpanded: 0
+  AuthorityMode: 1
+  TickSyncChildren: 0
+  UseUnreliableDeltas: 0
+  SyncPositionX: 0
+  SyncPositionY: 0
+  SyncPositionZ: 0
+  SyncRotAngleX: 1
+  SyncRotAngleY: 1
+  SyncRotAngleZ: 1
+  SyncScaleX: 0
+  SyncScaleY: 0
+  SyncScaleZ: 0
+  PositionThreshold: 0.001
+  RotAngleThreshold: 0.01
+  ScaleThreshold: 0.01
+  UseQuaternionSynchronization: 0
+  UseQuaternionCompression: 0
+  UseHalfFloatPrecision: 0
+  InLocalSpace: 0
+  SwitchTransformSpaceWhenParented: 0
+  Interpolate: 1
+  SlerpPosition: 0
 --- !u!1001 &6547103419281556698
 PrefabInstance:
   m_ObjectHideFlags: 0

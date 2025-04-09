@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class PlayerNetwork : NetworkBehaviour
 {
-    public float Health = 100; // à modifier
-
     [SerializeField, Header("References")] private GameObject hiderSkin;
     [SerializeField] private GameObject seekerSkin;
     [SerializeField] private ClassDatabase classDatabase;
@@ -22,6 +20,8 @@ public class PlayerNetwork : NetworkBehaviour
 
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
+    
+    private float Health = 100; 
 
     private void OnEnable()
     {

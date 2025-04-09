@@ -9,6 +9,7 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions, 
     public event Action<Vector2> OnCameraRotationEvent = delegate { };
     public event Action OnJumpEvent = delegate { };
     public event Action OnHideEvent = delegate { };
+    public event Action OnAttackEvent = delegate { };
     public event Action OnAbilityEvent = delegate { };
     
     private PlayerInputActions playerInput;
@@ -62,6 +63,16 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions, 
         }
 
         OnHideEvent.Invoke();
+    }
+
+    public void OnAttack(InputAction.CallbackContext context)
+    {
+        if (!context.performed)
+        {
+            return;
+        }
+
+        OnAttackEvent.Invoke();
     }
 
     public void OnUseAbility(InputAction.CallbackContext context)

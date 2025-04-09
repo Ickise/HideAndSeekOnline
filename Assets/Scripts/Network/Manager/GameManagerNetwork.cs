@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using Unity.Services.Authentication;
-using Unity.Services.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -59,13 +57,11 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         if (activePlayers.Contains(player))
         {
             activePlayers.Remove(player);
-            Debug.Log($"Player {player.OwnerClientId} unregistered. Active players: {activePlayers.Count}");
         }
     }
 
     public void CheckGameEnd()
     {
-        Debug.Log("Checking game end conditions...");
         int hidersRemaining = 0;
         int seekersCount = 0;
 
@@ -93,25 +89,22 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
     public void StartGame()
     {
-        if (IsHost)
-        {
-            clientsLoaded.Clear();
+        if (!IsHost) return;
+        
+        clientsLoaded.Clear();
 
-            ShowLoadingUIClientRpc();
+        ShowLoadingUIClientRpc();
 
-            networkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
-            networkManager.SceneManager.OnLoadComplete += OnSceneLoaded;
-        }
+        networkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+        networkManager.SceneManager.OnLoadComplete += OnSceneLoaded;
     }
 
     private void OnSceneLoaded(ulong clientId, string sceneName, LoadSceneMode loadSceneMode)
     {
-        Debug.Log($"Client {clientId} a chargé la scène {sceneName}");
         clientsLoaded.Add(clientId);
 
         if (AllClientsLoaded())
         {
-            Debug.Log("Tous les clients ont chargé la scène, setup du jeu en cours...");
             ResetAndSetupGame();
         }
     }
@@ -142,19 +135,24 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
             activePlayers.Add(newPlayer);
         }
 
-        int seekerCount = Mathf.Max(1, players.Count / LobbyCreateUI.Instance.GetMaxPlayers());
-
-        for (int i = 0; i < players.Count; i++)
+        ListExtensions.ShufflePlayers(players);
+        
+        int totalPlayers = players.Count;
+        int seekersCount = Mathf.Clamp((totalPlayers - 1) / 5 + 1, 1, totalPlayers - 1);
+        
+        for (int i = 0; i < seekersCount; i++)
         {
-            PlayerRole role = i < seekerCount ? PlayerRole.Seeker : PlayerRole.Hider;
-            players[i].SetRole(role);
+            players[i].SetRole(PlayerRole.Seeker);
+        }
+        
+        for (int i = seekersCount; i < players.Count; i++)
+        {
+            players[i].SetRole(PlayerRole.Hider);
         }
 
         gameTimer.Value = 300f;
 
         StartGameClientRpc();
-
-        Debug.Log("Réinitialisation et configuration du jeu terminées");
     }
 
     public float GetTimer()
@@ -187,13 +185,11 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         readyPlayers.Clear();
 
         gameTimer.Value = 300f;
-
-        Debug.Log("Game reset complete.");
     }
 
     public void SignOutPlayer()
     {
-        AuthenticationService.Instance.SignedOut += () => { Debug.Log("Signed out successfully."); };
+        AuthenticationService.Instance.SignedOut += () => { Debug.Log("Signed out successfully"); };
 
         AuthenticationService.Instance.SignOut();
     }
@@ -245,18 +241,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     public void UpdateTick()
     {
         UpdateTimer();
-    }
-
-
-    [ServerRpc(RequireOwnership = false)]
-    public void SetPlayerReadyServerRpc(ulong clientId)
-    {
-        readyPlayers.Add(clientId);
-
-        if (readyPlayers.Count == players.Count)
-        {
-            NetworkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
-        }
     }
 
     [ClientRpc]

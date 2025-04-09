@@ -52,9 +52,9 @@ public class UIManagerNetwork : MonoBehaviour
 
     private void HideAll()
     {
+        endGameUIScreen.SetActive(false);
         loadingUI.SetActive(false);
         inGameUI.SetActive(false);
-        endGameUIScreen.SetActive(false);
     }
 
     public void ShowEndGameUI()
@@ -70,6 +70,7 @@ public class UIManagerNetwork : MonoBehaviour
     {
         loadingUI.SetActive(true);
         inGameUI.SetActive(false);
+        endGameUIScreen.SetActive(false);
     }
 
     public void TransitionToInGame()

@@ -60,8 +60,8 @@ public class LobbyUI : MonoBehaviour
         startGameButton.onClick.AddListener(() =>
         {
             NetworkManager.Singleton.StartHost();
-            lobbyUIObject.SetActive(false);
             gameManagerNetwork.StartGame();
+            lobbyUIObject.SetActive(false);
         });
 
         leaveLobbyButton.onClick.AddListener(() => { LobbyManager.instance.LeaveLobby(); });

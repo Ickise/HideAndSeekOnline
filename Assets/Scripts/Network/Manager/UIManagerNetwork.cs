@@ -78,11 +78,9 @@ public class UIManagerNetwork : MonoBehaviour
         inGameUI.SetActive(true);
     }
     
-    public void TransitionToMenu()
+    public void ResetUI()
     {
-        loadingUI.SetActive(false);
-        endGameUIScreen.SetActive(false);
-        inGameUI.SetActive(true);
+        HideAll();
     }
 
     public void InitializeHealthBar(PlayerHealth playerHealth)

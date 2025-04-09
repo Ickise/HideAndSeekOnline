@@ -28,23 +28,20 @@ public class EndGameUI : MonoBehaviour
     {
         if (NetworkManager.Singleton.LocalClientId != null)
         {
-            GameManagerNetwork.instance.SetPlayerReadyServerRpc(NetworkManager.Singleton.LocalClientId);
+            GameManagerNetwork.instance.ResetGame();
+            UIManagerNetwork.instance.ResetUI();
             GameManagerNetwork.instance.StartGame();
         }
     }
-
+    
     public void OnQuitButton()
     {
-        if (NetworkManager.Singleton.IsHost)
-        {
-            NetworkManager.Singleton.SceneManager.LoadScene(menuSceneName, LoadSceneMode.Single);
-            NetworkManager.Singleton.Shutdown();
-        }
-        else
-        {
-            NetworkManager.Singleton.Shutdown();
-            SceneManager.LoadScene(menuSceneName);
-        }
-        UIManagerNetwork.instance.TransitionToMenu();
+        GameManagerNetwork.instance.ResetGame();
+
+        GameManagerNetwork.instance.SignOutPlayer();
+
+        UIManagerNetwork.instance.ResetUI();
+
+        SceneManager.LoadScene(menuSceneName);
     }
 }

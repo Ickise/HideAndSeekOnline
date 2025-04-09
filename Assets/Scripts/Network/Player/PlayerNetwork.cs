@@ -31,12 +31,10 @@ public class PlayerNetwork : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
-        gameManagerNetwork.RegisterPlayer(this);
 
         if (IsOwner)
         {
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
-
             Debug.Log($"[Client] Calling SelectClassServerRpc with class {chosenClass}");
             SelectClassServerRpc(chosenClass);
         }

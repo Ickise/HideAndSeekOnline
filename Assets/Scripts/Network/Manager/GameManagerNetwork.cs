@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,9 +12,10 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private NetworkManager networkManager;
     [SerializeField] private UIManagerNetwork uiManagerNetwork;
-    
+    [SerializeField] private GameObject playerPrefab;
+
     [SerializeField, Header("Settings")] private string sceneName = "Game";
-  
+
     private List<PlayerNetwork> activePlayers = new List<PlayerNetwork>();
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
@@ -49,15 +52,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         UpdateManager.UnregisterUpdate(this);
         inputReader.DisablePlayerInputs();
     }
-    
-
-    public void RegisterPlayer(PlayerNetwork player)
-    {
-        players.Add(player);
-        activePlayers.Add(player);
-        Debug.Log($"Player {player.OwnerClientId} registered. Total players: {players.Count}");
-        player.ForceApplyClassServerRpc();
-    }
 
     public void UnregisterPlayer(PlayerNetwork player)
     {
@@ -88,11 +82,11 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         if (hidersRemaining == 0)
         {
-            EndGame(true); // Les Seekers gagnent
+            EndGame(true);
         }
         else if (seekersCount == 0)
         {
-            EndGame(false); // Les Hiders gagnent
+            EndGame(false);
         }
     }
 
@@ -109,11 +103,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
     }
 
-    public float GetTimer()
-    {
-        return gameTimer.Value;
-    }
-    
     private void OnSceneLoaded(ulong clientId, string sceneName, LoadSceneMode loadSceneMode)
     {
         Debug.Log($"Client {clientId} a chargé la scène {sceneName}");
@@ -122,8 +111,54 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         if (AllClientsLoaded())
         {
             Debug.Log("Tous les clients ont chargé la scène, setup du jeu en cours...");
-            SetupGame();
+            ResetAndSetupGame();
         }
+    }
+
+    private void ResetAndSetupGame()
+    {
+        if (!IsServer) return;
+
+        foreach (var player in players)
+        {
+            if (player != null)
+            {
+                Destroy(player.gameObject);
+            }
+        }
+
+        players.Clear();
+        activePlayers.Clear();
+
+        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+        {
+            GameObject newPlayerObject = Instantiate(playerPrefab);
+            PlayerNetwork newPlayer = newPlayerObject.GetComponent<PlayerNetwork>();
+
+            newPlayerObject.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
+
+            players.Add(newPlayer);
+            activePlayers.Add(newPlayer);
+        }
+
+        int seekerCount = Mathf.Max(1, players.Count / LobbyCreateUI.Instance.GetMaxPlayers());
+
+        for (int i = 0; i < players.Count; i++)
+        {
+            PlayerRole role = i < seekerCount ? PlayerRole.Seeker : PlayerRole.Hider;
+            players[i].SetRole(role);
+        }
+
+        gameTimer.Value = 300f;
+        
+        StartGameClientRpc();
+
+        Debug.Log("Réinitialisation et configuration du jeu terminées");
+    }
+
+    public float GetTimer()
+    {
+        return gameTimer.Value;
     }
 
     private bool AllClientsLoaded()
@@ -137,29 +172,37 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         return true;
     }
 
-    private void SetupGame()
+    public void ResetGame()
     {
-        if (IsServer)
+        if (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsClient)
         {
-            StartGameClientRpc();
+            NetworkManager.Singleton.Shutdown();
         }
 
-        int seekerCount = Mathf.Max(1, players.Count / LobbyCreateUI.Instance.GetMaxPlayers());
-
-        PlayerRole[] playerRoles = new PlayerRole[players.Count];
-
-        for (int i = 0; i < players.Count; i++)
-        {
-            PlayerRole role = i < seekerCount ? PlayerRole.Seeker : PlayerRole.Hider;
-            players[i].SetRole(role);
-            playerRoles[i] = role;
-        }
+        players.Clear();
+        activePlayers.Clear();
+        clientsLoaded.Clear();
+        readyPlayers.Clear();
 
         gameTimer.Value = 300f;
 
-        Debug.Log("SetupGame terminé, positions définies manuellement.");
+        Debug.Log("Game reset complete.");
     }
-    
+
+    public async void SignOutPlayer()
+    {
+        if (AuthenticationService.Instance.IsSignedIn)
+        {
+            InitializationOptions initializationOptions = new InitializationOptions();
+
+            await UnityServices.InitializeAsync(initializationOptions);
+
+            AuthenticationService.Instance.SignedOut += () => { Debug.Log("Signed out successfully."); };
+
+            AuthenticationService.Instance.SignOut();
+        }
+    }
+
     private void EndGame(bool seekersWin)
     {
         Debug.Log(seekersWin ? "Seekers win!" : "Hiders win!");
@@ -208,8 +251,8 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         UpdateTimer();
     }
-    
-    
+
+
     [ServerRpc(RequireOwnership = false)]
     public void SetPlayerReadyServerRpc(ulong clientId)
     {

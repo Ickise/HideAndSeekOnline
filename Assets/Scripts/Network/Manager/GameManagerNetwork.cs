@@ -257,7 +257,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         if (uiManagerNetwork != null)
         {
-            uiManagerNetwork.TransitionToLoading();
+            uiManagerNetwork.ShowLoadingUI();
         }
     }
 
@@ -266,7 +266,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         if (uiManagerNetwork != null)
         {
-            uiManagerNetwork.TransitionToInGame();
+            uiManagerNetwork.ShowInGameUI();
         }
     }
 }

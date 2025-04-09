@@ -15,7 +15,6 @@ public class PlayerNetwork : NetworkBehaviour
 
     private SkinnedMeshRenderer playerSkinnedMeshRenderer;
 
-    private GameManagerNetwork gameManagerNetwork;
     private UIManagerNetwork _uiManagerNetwork;
 
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
@@ -24,8 +23,6 @@ public class PlayerNetwork : NetworkBehaviour
     private void OnEnable()
     {
         _uiManagerNetwork = UIManagerNetwork.instance;
-
-        gameManagerNetwork = GameManagerNetwork.instance;
     }
 
     public override void OnNetworkSpawn()
@@ -35,7 +32,6 @@ public class PlayerNetwork : NetworkBehaviour
         if (IsOwner)
         {
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
-            Debug.Log($"[Client] Calling SelectClassServerRpc with class {chosenClass}");
             SelectClassServerRpc(chosenClass);
         }
         else
@@ -58,7 +54,6 @@ public class PlayerNetwork : NetworkBehaviour
     [ServerRpc(RequireOwnership = false)]
     private void SelectClassServerRpc(ClassType newClass)
     {
-        Debug.Log($"[Server] SelectClassServerRpc called with class {newClass}");
         selectedClass.Value = newClass;
         ApplyClassServerRpc(newClass);
     }
@@ -66,25 +61,17 @@ public class PlayerNetwork : NetworkBehaviour
     [ServerRpc(RequireOwnership = false)]
     private void ApplyClassServerRpc(ClassType classType)
     {
-        Debug.Log($"[Server] Applying class {classType} to {OwnerClientId}");
-
         playerClass = CreateClass(classType);
 
         if (playerClass != null)
         {
             ApplyClassEffectsClientRpc(classType);
         }
-        else
-        {
-            Debug.LogError("Failed to assign playerClass in ApplyClassServerRpc");
-        }
     }
 
     [ClientRpc]
     private void ApplyClassEffectsClientRpc(ClassType classType)
     {
-        Debug.Log($"[Client] ApplyClassEffectsClientRpc called with class {classType}");
-
         playerClass = CreateClass(classType);
 
         if (IsOwner)
@@ -111,11 +98,9 @@ public class PlayerNetwork : NetworkBehaviour
 
         if (playerClass == null)
         {
-            Debug.LogWarning("[Client] playerClass is null in UseAbility, recreating...");
             playerClass = CreateClass(selectedClass.Value);
         }
 
-        Debug.Log("Client: UseAbility called");
         UseAbilityServerRpc();
     }
 
@@ -123,7 +108,6 @@ public class PlayerNetwork : NetworkBehaviour
     [ServerRpc]
     private void UseAbilityServerRpc()
     {
-        Debug.Log("Server: UseAbilityServerRpc called");
         playerClass?.ActivateAbility();
         UseAbilityClientRpc();
     }
@@ -131,7 +115,6 @@ public class PlayerNetwork : NetworkBehaviour
     [ClientRpc]
     private void UseAbilityClientRpc()
     {
-        Debug.Log("Client: UseAbilityClientRpc called");
         playerClass?.ActivateAbility();
     }
 
@@ -151,7 +134,7 @@ public class PlayerNetwork : NetworkBehaviour
     }
 
     [ServerRpc(RequireOwnership = false)]
-    public void ForceApplyClassServerRpc()
+    private void ForceApplyClassServerRpc()
     {
         ApplyClassServerRpc(selectedClass.Value);
     }
@@ -166,7 +149,6 @@ public class PlayerNetwork : NetworkBehaviour
         var classData = classDatabase.GetClassData(classType);
         if (classData == null)
         {
-            Debug.LogError($"No class data found for class type: {classType}");
             return null;
         }
 

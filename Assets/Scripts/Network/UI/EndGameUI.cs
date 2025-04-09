@@ -1,21 +1,35 @@
-using TMPro;
+using UnityEngine.SceneManagement;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using TMPro;
 
 public class EndGameUI : MonoBehaviour
 {
     [SerializeField, Header("References")] private TextMeshProUGUI winnerText;
-    
+
     [SerializeField, Header("Settings")] private string menuSceneName = "Menu";
     [SerializeField] private string gameSceneName = "Game";
+
+    private GameManagerNetwork gameManagerNetwork;
+    private UIManagerNetwork uiManagerNetwork;
+
+    private void Start()
+    {
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        gameManagerNetwork = GameManagerNetwork.instance;
+        uiManagerNetwork = UIManagerNetwork.instance;
+    }
 
     public void OnReplayButton()
     {
         if (!NetworkManager.Singleton.IsHost) return;
-        
-        UIManagerNetwork.instance.ResetUI();
-        GameManagerNetwork.instance.StartGame();
+
+        uiManagerNetwork.ResetUI();
+        gameManagerNetwork.StartGame();
     }
 
     public void UpdateWinnerText(string text)
@@ -28,11 +42,11 @@ public class EndGameUI : MonoBehaviour
 
     public void OnQuitButton()
     {
-        GameManagerNetwork.instance.ResetGame();
-        
-        GameManagerNetwork.instance.SignOutPlayer();
+        gameManagerNetwork.ResetGame();
 
-        UIManagerNetwork.instance.ResetUI();
+        gameManagerNetwork.SignOutPlayer();
+
+        uiManagerNetwork.ResetUI();
 
         SceneManager.LoadScene(menuSceneName);
     }

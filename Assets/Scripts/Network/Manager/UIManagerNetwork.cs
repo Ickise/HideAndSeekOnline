@@ -9,9 +9,10 @@ public class UIManagerNetwork : MonoBehaviour
     private GameObject loadingUI;
 
     [SerializeField] private GameObject inGameUI;
+    [SerializeField] private GameObject endGameUIScreen;
+
     [SerializeField] private AbilityUI abilityUI;
     [SerializeField] private HealthBar healthBar;
-    [SerializeField] private GameObject endGameUIScreen;
     [SerializeField] private EndGameUI endGameUI;
 
     private void Awake()
@@ -59,26 +60,25 @@ public class UIManagerNetwork : MonoBehaviour
 
     public void ShowEndGameUI()
     {
-        if (endGameUI != null)
-        {
-            inGameUI.SetActive(false);
-            endGameUIScreen.SetActive(true);
-        }
+        endGameUIScreen.SetActive(true);
+        loadingUI.SetActive(false);
+        inGameUI.SetActive(false);
     }
 
-    public void TransitionToLoading()
+    public void ShowLoadingUI()
     {
         loadingUI.SetActive(true);
         inGameUI.SetActive(false);
         endGameUIScreen.SetActive(false);
     }
 
-    public void TransitionToInGame()
+    public void ShowInGameUI()
     {
-        loadingUI.SetActive(false);
         inGameUI.SetActive(true);
+        loadingUI.SetActive(false);
+        endGameUIScreen.SetActive(false);
     }
-    
+
     public void ResetUI()
     {
         HideAll();
@@ -86,10 +86,7 @@ public class UIManagerNetwork : MonoBehaviour
 
     public void InitializeHealthBar(PlayerHealth playerHealth)
     {
-        if (healthBar != null)
-        {
-            healthBar.Initialize(playerHealth);
-        }
+        healthBar.Initialize(playerHealth);
     }
 
     [ClientRpc]

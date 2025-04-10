@@ -7,12 +7,12 @@ public class PlayerHealth : NetworkBehaviour
     [SerializeField] private PlayerNetwork playerNetwork;
 
     [SerializeField] private Camera spectatorCamera;
-    
+
     [SerializeField] private GameObject cameraParent;
     [SerializeField] private GameObject playerVisuals;
-    
+
     [SerializeField] private Collider playerCollider;
-    
+
     [SerializeField, Header("Settings")] private float maxHealth = 100f;
 
     private NetworkVariable<float> currentHealth = new NetworkVariable<float>(
@@ -21,8 +21,9 @@ public class PlayerHealth : NetworkBehaviour
         NetworkVariableWritePermission.Server
     );
 
-    private UIManagerNetwork uiManager;
     private GameManagerNetwork gameManagerNetwork;
+    private UIManagerNetwork uiManager;
+    private MouseManager mouseManager;
 
     public override void OnNetworkSpawn()
     {
@@ -32,6 +33,7 @@ public class PlayerHealth : NetworkBehaviour
     private void Initialize()
     {
         gameManagerNetwork = GameManagerNetwork.instance;
+        mouseManager = MouseManager.instance;
 
         if (IsServer)
         {
@@ -99,12 +101,13 @@ public class PlayerHealth : NetworkBehaviour
     [ClientRpc]
     private void UpdateDeathStateClientRpc()
     {
-        playerVisuals.SetActive(false);
-        playerCollider.enabled = false;
-
         if (IsOwner)
         {
             DisablePlayerControls();
+            mouseManager.EnableCursor();
         }
+
+        playerVisuals.SetActive(false);
+        playerCollider.enabled = false;
     }
 }

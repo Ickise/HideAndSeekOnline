@@ -3787,6 +3787,7 @@ MonoBehaviour:
   inputReader: {fileID: 11400000, guid: 6610aa9de0959ba41926b11ba6700734, type: 2}
   networkManager: {fileID: 402652813}
   uiManagerNetwork: {fileID: 1399349507}
+  mouseManager: {fileID: 537239753}
   playerPrefab: {fileID: 3853574253987031401, guid: b46b1897f13e25c478a81de5ba10221b, type: 3}
   sceneName: Game
   spawnPositions:
@@ -14073,6 +14074,50 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4170414722937705760, guid: e406f9a73bd806c4ba39a05f20c6e874, type: 3}
   m_PrefabInstance: {fileID: 533421036}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &537239752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 537239754}
+  - component: {fileID: 537239753}
+  m_Layer: 0
+  m_Name: MouseManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &537239753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537239752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa5488dcce2940b49aa1fa0ec1b96933, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &537239754
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537239752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &537525397
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -43338,6 +43383,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 214267201}
+  - {fileID: 537239754}
   - {fileID: 891308232}
   - {fileID: 402652812}
   - {fileID: 1766231916}

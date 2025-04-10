@@ -11,7 +11,8 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private NetworkManager networkManager;
     [SerializeField] private UIManagerNetwork uiManagerNetwork;
-    
+    [SerializeField] private MouseManager mouseManager;
+
     [SerializeField] private GameObject playerPrefab;
 
     [SerializeField, Header("Settings")] private string sceneName = "Game";
@@ -79,7 +80,9 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
     private void UpdateTimer()
     {
-        if (IsServer && gameTimer.Value > 0)
+        if (!IsServer) return;
+
+        if (gameTimer.Value > 0)
         {
             gameTimer.Value -= Time.deltaTime;
 
@@ -178,7 +181,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
             GameObject newPlayerObject = Instantiate(playerPrefab, spawnPosition, Quaternion.identity);
             PlayerNetwork newPlayer = newPlayerObject.GetComponent<PlayerNetwork>();
-            
+
             newPlayerObject.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
 
             players.Add(newPlayer);
@@ -199,7 +202,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         {
             players[i].SetRole(PlayerRole.Hider);
         }
-        
+
         StartGameClientRpc();
         gameTimer.Value = 300f;
     }
@@ -220,7 +223,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         return true;
     }
 
-    public void ResetGame()
+    private void ResetGame()
     {
         if (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsClient)
         {
@@ -231,17 +234,15 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         activePlayers.Clear();
         clientsLoaded.Clear();
         readyPlayers.Clear();
-
-        gameTimer.Value = 300f;
     }
 
-    public void SignOutPlayer()
+    private void SignOutPlayer()
     {
         AuthenticationService.Instance.SignedOut += () => { Debug.Log("Signed out successfully"); };
 
         AuthenticationService.Instance.SignOut();
     }
-    
+
     public void ResetGameState()
     {
         ResetGame();
@@ -259,6 +260,8 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
             ShowEndGameUIClientRpc();
         }
+
+        EnableCursorForAllPlayersClientRpc();
     }
 
     [ClientRpc]
@@ -295,5 +298,11 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         {
             uiManagerNetwork.ShowInGameUI();
         }
+    }
+
+    [ClientRpc]
+    private void EnableCursorForAllPlayersClientRpc()
+    {
+        mouseManager.EnableCursor();
     }
 }

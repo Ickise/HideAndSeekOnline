@@ -18,13 +18,20 @@ public class PlayerNetwork : NetworkBehaviour
     private SkinnedMeshRenderer activeRenderer;
 
     private UIManagerNetwork uiManagerNetwork;
+    private MouseManager mouseManager;
 
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
 
     private void OnEnable()
     {
+        GetSingletons();
+    }
+
+    private void GetSingletons()
+    {
         uiManagerNetwork = UIManagerNetwork.instance;
+        mouseManager = MouseManager.instance;
     }
 
     public override void OnNetworkSpawn()
@@ -35,6 +42,8 @@ public class PlayerNetwork : NetworkBehaviour
         {
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
             RequestClassSelectionServerRpc(chosenClass);
+
+            mouseManager.DisableCursor();
         }
         else
         {

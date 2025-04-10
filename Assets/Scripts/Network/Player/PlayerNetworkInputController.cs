@@ -6,6 +6,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private HiderTransformation transformationController;
     [SerializeField] private PlayerNetworkMovement movementController;
+    [SerializeField] private PlayerNetworkAnimator playerNetworkAnimator;
     [SerializeField] private PlayerNetwork playerNetwork;
 
     [SerializeField] private GameObject attackColliderPrefab;
@@ -61,11 +62,14 @@ public class PlayerNetworkInputController : NetworkBehaviour
     private void HandleMoveInput(Vector2 movement)
     {
         movementController.SetMovementInput(movement);
+        float moveAmount = Mathf.Clamp01(Mathf.Abs(movement.x) + Mathf.Abs(movement.y));
+        playerNetworkAnimator?.SetMoveAmount(moveAmount);
     }
 
     private void HandleJumpInput()
     {
         movementController.TriggerJump();
+        playerNetworkAnimator?.TriggerJump();
     }
 
     private void HandleAbilityInput()

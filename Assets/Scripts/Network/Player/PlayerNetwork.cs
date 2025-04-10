@@ -12,10 +12,16 @@ public class PlayerNetwork : NetworkBehaviour
     [SerializeField] private SkinnedMeshRenderer hiderRenderer;
     [SerializeField] private SkinnedMeshRenderer seekerRenderer;
 
+    [SerializeField] private Animator hiderAnimator;
+    [SerializeField] private Animator seekerAnimator;
+
     private float speedMultiplier = 1f;
+
     private PlayerClass currentClass;
 
     private SkinnedMeshRenderer activeRenderer;
+
+    private Animator activeAnimator;
 
     private UIManagerNetwork uiManagerNetwork;
     private MouseManager mouseManager;
@@ -59,9 +65,14 @@ public class PlayerNetwork : NetworkBehaviour
         hiderSkin.SetActive(isHider);
         seekerSkin.SetActive(!isHider);
 
+        activeAnimator = isHider ? hiderAnimator : seekerAnimator;
         activeRenderer = isHider ? hiderRenderer : seekerRenderer;
-    }
 
+        if (TryGetComponent(out PlayerNetworkAnimator networkAnimator))
+        {
+            networkAnimator.Animator = activeAnimator;
+        }
+    }
 
     private void UpdateSkin(Material skin)
     {

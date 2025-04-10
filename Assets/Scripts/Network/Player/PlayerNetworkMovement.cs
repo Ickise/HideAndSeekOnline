@@ -5,13 +5,11 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
 {
     [SerializeField, Header("References")] private PlayerNetworkRotation rotationController;
     [SerializeField] private PlayerCollisionHandler collisionHandler;
+    [SerializeField] private PlayerNetworkAnimator networkAnimator;
     [SerializeField] private CameraManager cameraManager;
     [SerializeField] private PlayerNetwork playerNetwork;
-
     [SerializeField] private Transform cameraAnchor;
-
     [SerializeField] private GameObject mainCamera;
-
     [SerializeField] private Rigidbody playerRigidbody;
 
     [SerializeField, Header("Settings")] private float moveSpeed = 5f;
@@ -93,11 +91,6 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
         }
     }
 
-    private void PerformJump()
-    {
-        playerRigidbody.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-    }
-
     private void ApplyGravity()
     {
         if (!collisionHandler.IsGrounded())
@@ -111,6 +104,9 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
         Vector3 direction = CalculateMovementDirection();
         playerRigidbody.linearVelocity = new Vector3(direction.x, playerRigidbody.linearVelocity.y, direction.z);
 
+        float moveAmount = Mathf.Clamp01(Mathf.Abs(movementInput.y) + Mathf.Abs(movementInput.x));
+        networkAnimator.SetMoveAmount(moveAmount);
+
         rotationController.SmoothRotatePlayer();
     }
 
@@ -118,14 +114,7 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
     {
         Vector3 forward = FlattenDirection(cameraAnchor.forward);
         Vector3 right = FlattenDirection(cameraAnchor.right);
-        Vector3 direction = forward * movementInput.y + right * movementInput.x;
-        return direction.normalized * (moveSpeed * playerNetwork.GetSpeedMultiplier());
-    }
-
-    private Vector3 FlattenDirection(Vector3 direction)
-    {
-        direction.y = 0f;
-        return direction.normalized;
+        return (forward * movementInput.y + right * movementInput.x).normalized * (moveSpeed * playerNetwork.GetSpeedMultiplier());
     }
 
     public void UpdateCameraRotation(Quaternion newRotation)
@@ -133,6 +122,12 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
         if (!IsOwner) return;
 
         cameraRotation.Value = newRotation;
+    }
+    
+    private Vector3 FlattenDirection(Vector3 direction)
+    {
+        direction.y = 0f;
+        return direction.normalized;
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -148,6 +143,7 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
     {
         if (!IsOwner) return;
 
-        PerformJump();
+        playerRigidbody.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        networkAnimator.TriggerJump();
     }
 }

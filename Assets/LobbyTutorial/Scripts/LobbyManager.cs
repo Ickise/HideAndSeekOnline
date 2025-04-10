@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using Unity.Netcode;
-using Unity.Services.Authentication;
-using Unity.Services.Core;
-using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
+using Unity.Services.Authentication;
+using System.Collections.Generic;
+using Unity.Services.Lobbies;
+using Unity.Services.Core;
+using Unity.Netcode;
 using UnityEngine;
+using System;
 
 public class LobbyManager : MonoBehaviour
 {
@@ -83,17 +83,22 @@ public class LobbyManager : MonoBehaviour
         InitializationOptions initializationOptions = new InitializationOptions();
         initializationOptions.SetProfile(playerName);
 
-        await UnityServices.InitializeAsync(initializationOptions);
-
-        AuthenticationService.Instance.SignedIn += () =>
+        try
         {
-            // do nothing
-            Debug.Log("Signed in! " + AuthenticationService.Instance.PlayerId);
+            await UnityServices.InitializeAsync(initializationOptions);
 
-            RefreshLobbyList();
-        };
+            AuthenticationService.Instance.SignedIn += () =>
+            {
+                Debug.Log("Signed in! " + AuthenticationService.Instance.PlayerId);
+                RefreshLobbyList();
+            };
 
-        await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"Authentication failed: {e.Message}");
+        }
     }
 
     public ClassType GetLocalPlayerClass()

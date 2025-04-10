@@ -3,10 +3,11 @@ using UnityEngine;
 
 public class PlayerNetworkRotation : NetworkBehaviour, IUpdate
 {
-    [SerializeField, Header("References")] private Transform cameraPivot;
-    [SerializeField] private float rotationSpeed = 10f;
+    [SerializeField, Header("References")] private Transform cameraAnchor;
 
-    private NetworkVariable<Quaternion> networkRotation = new NetworkVariable<Quaternion>(
+    [SerializeField, Header("Settings")] private float rotationLerpSpeed = 10f;
+
+    private NetworkVariable<Quaternion> playerRotation = new NetworkVariable<Quaternion>(
         Quaternion.identity,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Owner
@@ -16,29 +17,23 @@ public class PlayerNetworkRotation : NetworkBehaviour, IUpdate
     {
         if (IsOwner)
         {
-            UpdateManager.RegisterUpdate(this);
+            Subscribe();
         }
+    }
+
+    private void Subscribe()
+    {
+        UpdateManager.RegisterUpdate(this);
     }
 
     private void OnDisable()
     {
+        Unsubscribe();
+    }
+
+    private void Unsubscribe()
+    {
         UpdateManager.UnregisterUpdate(this);
-    }
-
-    public void UpdateRotationFromCamera()
-    {
-        if (!IsOwner) return;
-
-        Quaternion targetRotation = Quaternion.Euler(0f, cameraPivot.rotation.eulerAngles.y, 0f);
-        if (networkRotation.Value != targetRotation)
-        {
-            networkRotation.Value = targetRotation;
-        }
-    }
-
-    public void RotatePlayer()
-    {
-        transform.rotation = Quaternion.Lerp(transform.rotation, networkRotation.Value, rotationSpeed * Time.deltaTime);
     }
 
     public void UpdateTick()
@@ -49,7 +44,19 @@ public class PlayerNetworkRotation : NetworkBehaviour, IUpdate
         }
         else
         {
-            RotatePlayer();
+            SmoothRotatePlayer();
         }
+    }
+
+    private void UpdateRotationFromCamera()
+    {
+        Quaternion targetRotation = Quaternion.Euler(0f, cameraAnchor.rotation.eulerAngles.y, 0f);
+        playerRotation.Value = targetRotation;
+    }
+
+    private void SmoothRotatePlayer()
+    {
+        transform.rotation =
+            Quaternion.Lerp(transform.rotation, playerRotation.Value, rotationLerpSpeed * Time.deltaTime);
     }
 }

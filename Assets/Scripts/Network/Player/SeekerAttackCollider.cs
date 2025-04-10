@@ -2,29 +2,46 @@ using UnityEngine;
 
 public class SeekerAttackCollider : MonoBehaviour
 {
-    private PlayerNetworkInputController attacker;
-    private float attackDamage;
-    private float selfDamage;
+    private PlayerNetworkInputController attackerController;
 
-    public void Initialize(PlayerNetworkInputController attacker, float attackDamage, float selfDamage)
+    private float selfInflictedDamage;
+    private float attackDamage;
+
+    public void Initialize(PlayerNetworkInputController attackerController, float attackDamage,
+        float selfInflictedDamage)
     {
-        this.attacker = attacker;
+        this.attackerController = attackerController;
         this.attackDamage = attackDamage;
-        this.selfDamage = selfDamage;
+        this.selfInflictedDamage = selfInflictedDamage;
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.TryGetComponent(out PlayerNetwork target))
+        if (other.TryGetComponent(out PlayerNetwork targetPlayer))
         {
-            if (target.GetRole() == PlayerRole.Hider)
-            {
-                target.GetComponent<PlayerHealth>().TakeDamage(attackDamage);
-            }
+            HandleTargetCollision(targetPlayer);
         }
         else
         {
-            attacker.GetComponent<PlayerHealth>().TakeDamage(selfDamage);
+            ApplySelfDamage();
+        }
+    }
+
+    private void HandleTargetCollision(PlayerNetwork targetPlayer)
+    {
+        if (targetPlayer.GetRole() != PlayerRole.Hider) return;
+
+        if (targetPlayer.TryGetComponent(out PlayerHealth targetHealth))
+        {
+            targetHealth.TakeDamage(attackDamage);
+        }
+    }
+
+    private void ApplySelfDamage()
+    {
+        if (attackerController.TryGetComponent(out PlayerHealth attackerHealth))
+        {
+            attackerHealth.TakeDamage(selfInflictedDamage);
         }
     }
 }

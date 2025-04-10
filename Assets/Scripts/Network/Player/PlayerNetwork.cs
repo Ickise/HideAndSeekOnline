@@ -5,24 +5,26 @@ public class PlayerNetwork : NetworkBehaviour
 {
     [SerializeField, Header("References")] private GameObject hiderSkin;
     [SerializeField] private GameObject seekerSkin;
-    [SerializeField] private ClassDatabase classDatabase;
-    [SerializeField] private SkinnedMeshRenderer hiderSkinnedMeshRenderer;
-    [SerializeField] private SkinnedMeshRenderer seekerSkinnedMeshRenderer;
     [SerializeField] private GameObject playerVisual;
 
-    private float currentSpeedMultiplier = 1f;
-    private PlayerClass playerClass;
+    [SerializeField] private ClassDatabase classDatabase;
 
-    private SkinnedMeshRenderer playerSkinnedMeshRenderer;
+    [SerializeField] private SkinnedMeshRenderer hiderRenderer;
+    [SerializeField] private SkinnedMeshRenderer seekerRenderer;
 
-    private UIManagerNetwork _uiManagerNetwork;
+    private float speedMultiplier = 1f;
+    private PlayerClass currentClass;
+
+    private SkinnedMeshRenderer activeRenderer;
+
+    private UIManagerNetwork uiManager;
 
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
-    
+
     private void OnEnable()
     {
-        _uiManagerNetwork = UIManagerNetwork.instance;
+        uiManager = UIManagerNetwork.instance;
     }
 
     public override void OnNetworkSpawn()
@@ -32,148 +34,118 @@ public class PlayerNetwork : NetworkBehaviour
         if (IsOwner)
         {
             ClassType chosenClass = LobbyManager.instance.GetLocalPlayerClass();
-            SelectClassServerRpc(chosenClass);
+            RequestClassSelectionServerRpc(chosenClass);
         }
         else
         {
-            ForceApplyClassServerRpc();
+            ApplyClassServerRpc();
         }
 
-        InitializeAppearance();
+        UpdateAppearance();
     }
 
-    private void InitializeAppearance()
+    private void UpdateAppearance()
     {
-        hiderSkin.SetActive(playerRole.Value == PlayerRole.Hider);
-        seekerSkin.SetActive(playerRole.Value == PlayerRole.Seeker);
+        bool isHider = playerRole.Value == PlayerRole.Hider;
+        hiderSkin.SetActive(isHider);
+        seekerSkin.SetActive(!isHider);
 
-        playerSkinnedMeshRenderer =
-            playerRole.Value == PlayerRole.Hider ? hiderSkinnedMeshRenderer : seekerSkinnedMeshRenderer;
+        activeRenderer = isHider ? hiderRenderer : seekerRenderer;
     }
 
     [ServerRpc(RequireOwnership = false)]
-    private void SelectClassServerRpc(ClassType newClass)
+    private void RequestClassSelectionServerRpc(ClassType newClass)
     {
         selectedClass.Value = newClass;
-        ApplyClassServerRpc(newClass);
+        ApplyClassServerRpc();
     }
 
     [ServerRpc(RequireOwnership = false)]
-    private void ApplyClassServerRpc(ClassType classType)
+    private void ApplyClassServerRpc()
     {
-        playerClass = CreateClass(classType);
+        currentClass = CreateClass(selectedClass.Value);
 
-        if (playerClass != null)
+        if (currentClass != null)
         {
-            ApplyClassEffectsClientRpc(classType);
+            ApplyClassEffectsClientRpc(selectedClass.Value);
         }
     }
 
     [ClientRpc]
     private void ApplyClassEffectsClientRpc(ClassType classType)
     {
-        playerClass = CreateClass(classType);
+        currentClass = CreateClass(classType);
 
         if (IsOwner)
         {
-            IAbility ability = playerClass.GetAbility();
+            IAbility ability = currentClass.GetAbility();
 
-            _uiManagerNetwork.InitializeAbilityUI(ability);
-            _uiManagerNetwork.UpdateAbilityUI(classDatabase.GetClassData(classType)?.abilityIcon);
+            uiManager.InitializeAbilityUI(ability);
+            uiManager.UpdateAbilityUI(classDatabase.GetClassData(classType)?.abilityIcon);
         }
 
-        InitializeAppearance();
-        ChangeSkin(playerClass.Skin);
+        UpdateAppearance();
+        UpdateSkin(currentClass.Skin);
     }
 
-
-    protected virtual void ChangeSkin(Material skin)
+    private void UpdateSkin(Material skin)
     {
-        playerSkinnedMeshRenderer.material = skin;
+        activeRenderer.material = skin;
     }
 
-    public void UseAbilityEvent()
+    public void TriggerAbility()
     {
-        if (!IsOwner) return;
-
-        if (playerClass == null)
-        {
-            playerClass = CreateClass(selectedClass.Value);
-        }
+        if (!IsOwner || currentClass == null) return;
 
         UseAbilityServerRpc();
     }
 
-
     [ServerRpc]
     private void UseAbilityServerRpc()
     {
-        playerClass?.ActivateAbility();
+        currentClass?.ActivateAbility();
         UseAbilityClientRpc();
     }
 
     [ClientRpc]
     private void UseAbilityClientRpc()
     {
-        playerClass?.ActivateAbility();
+        currentClass?.ActivateAbility();
     }
 
     public void SetSpeedMultiplier(float multiplier)
     {
-        currentSpeedMultiplier = multiplier;
+        speedMultiplier = multiplier;
     }
 
-    public float GetSpeedMultiplier()
-    {
-        return currentSpeedMultiplier;
-    }
+    public float GetSpeedMultiplier() => speedMultiplier;
 
     public void SetRole(PlayerRole role)
     {
         playerRole.Value = role;
     }
 
-    [ServerRpc(RequireOwnership = false)]
-    private void ForceApplyClassServerRpc()
-    {
-        ApplyClassServerRpc(selectedClass.Value);
-    }
-
-    public PlayerRole GetRole()
-    {
-        return playerRole.Value;
-    }
+    public PlayerRole GetRole() => playerRole.Value;
 
     private PlayerClass CreateClass(ClassType classType)
     {
         var classData = classDatabase.GetClassData(classType);
         if (classData == null)
         {
+            Debug.LogError($"Class data not found for class type: {classType}");
             return null;
         }
 
-        switch (classType)
+        return classType switch
         {
-            case ClassType.Speedy:
-                return new SpeedBoostClass(classData.classSkin, this);
-            case ClassType.Invisibility:
-                return new InvisibilityClass(classData.classSkin, this);
-            default:
-                Debug.LogError("Unknown class type");
-                return null;
-        }
+            ClassType.Speedy => new SpeedBoostClass(classData.classSkin, this),
+            ClassType.Invisibility => new InvisibilityClass(classData.classSkin, this),
+            _ => throw new System.ArgumentException($"Unknown class type: {classType}")
+        };
     }
 
-
-    public void SetInvisible(bool isInvisible)
+    public void SetVisibility(bool isVisible)
     {
-        if (isInvisible)
-        {
-            playerVisual.SetActive(false);
-        }
-        else
-        {
-            playerVisual.SetActive(true);
-        }
+        playerVisual.SetActive(isVisible);
     }
 }

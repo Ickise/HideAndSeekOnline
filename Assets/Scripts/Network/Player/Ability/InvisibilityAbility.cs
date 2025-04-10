@@ -10,11 +10,11 @@ public class InvisibilityAbility : CooldownAbility
 
     protected override void Activate()
     {
-        player.SetInvisible(true);
+        player.SetVisibility(true);
 
         Timer.Register(duration, () =>
         {
-            player.SetInvisible(false);
+            player.SetVisibility(false);
         });
     }
 }

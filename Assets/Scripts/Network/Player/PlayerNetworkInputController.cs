@@ -65,7 +65,7 @@ public class PlayerNetworkInputController : NetworkBehaviour
     {
         if (playerNetwork == null) return;
 
-        playerNetwork.UseAbilityEvent();
+        playerNetwork.TriggerAbility();
     }
 
     private void OnHideEvent()

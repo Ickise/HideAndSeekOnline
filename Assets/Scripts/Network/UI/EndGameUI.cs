@@ -8,7 +8,6 @@ public class EndGameUI : MonoBehaviour
     [SerializeField, Header("References")] private TextMeshProUGUI winnerText;
 
     [SerializeField, Header("Settings")] private string menuSceneName = "Menu";
-    [SerializeField] private string gameSceneName = "Game";
 
     private GameManagerNetwork gameManagerNetwork;
     private UIManagerNetwork uiManagerNetwork;

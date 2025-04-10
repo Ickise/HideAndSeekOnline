@@ -418,10 +418,10 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   hiderSkin: {fileID: 6204432028873062795}
   seekerSkin: {fileID: 5193842363701004595}
-  classDatabase: {fileID: 11400000, guid: f4a5006301eafb64d88376a6c6825864, type: 2}
-  hiderSkinnedMeshRenderer: {fileID: 2522696893483792231}
-  seekerSkinnedMeshRenderer: {fileID: 1670439889313864932}
   playerVisual: {fileID: 4927391698114045115}
+  classDatabase: {fileID: 11400000, guid: f4a5006301eafb64d88376a6c6825864, type: 2}
+  hiderRenderer: {fileID: 2522696893483792231}
+  seekerRenderer: {fileID: 1670439889313864932}
 --- !u!114 &7091212462259189575
 MonoBehaviour:
   m_ObjectHideFlags: 0

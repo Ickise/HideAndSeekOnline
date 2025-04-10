@@ -20,31 +20,59 @@ public class HiderTransformation : NetworkBehaviour
 
     private void Start()
     {
-        transformedSkin.SetActive(false);
+        SetTransformationState(false);
     }
 
     public void TryTransform()
     {
         if (playerNetwork.GetRole() == PlayerRole.Seeker) return;
 
-        Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-        if (Physics.Raycast(ray, out RaycastHit hit, raycastDistance))
+        if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward, out RaycastHit hit,
+                raycastDistance))
         {
-            HideObject hideObject = hit.transform.GetComponent<HideObject>();
-            if (hideObject != null)
+            if (hit.transform.TryGetComponent(out HideObject hideObject) &&
+                hit.transform.TryGetComponent(out NetworkObject networkObject))
             {
-                RequestTransformServerRpc(hit.transform.GetComponent<NetworkObject>().NetworkObjectId);
+                RequestTransformServerRpc(networkObject.NetworkObjectId);
             }
         }
+    }
+
+    private void ApplyTransformation(NetworkObject hideObjectNetwork)
+    {
+        if (hideObjectNetwork.TryGetComponent(out MeshFilter hideObjectMeshFilter) &&
+            hideObjectNetwork.TryGetComponent(out MeshRenderer hideObjectMeshRenderer))
+        {
+            SetTransformationState(true);
+            UpdateTransformedAppearance(hideObjectMeshFilter, hideObjectMeshRenderer);
+        }
+    }
+
+    private void UpdateTransformedAppearance(MeshFilter hideObjectMeshFilter, MeshRenderer hideObjectMeshRenderer)
+    {
+        transformedMeshFilter.mesh = hideObjectMeshFilter.mesh;
+        transformedMeshRenderer.materials = hideObjectMeshRenderer.materials;
+    }
+
+    private void RevertTransformation()
+    {
+        SetTransformationState(false);
+    }
+
+    private void SetTransformationState(bool transformed)
+    {
+        baseSkin.SetActive(!transformed);
+        transformedSkin.SetActive(transformed);
+        isTransformed.Value = transformed;
     }
 
     [ServerRpc(RequireOwnership = false)]
     private void RequestTransformServerRpc(ulong hideObjectId)
     {
-        NetworkObject hideObjectNetwork = NetworkManager.Singleton.SpawnManager.SpawnedObjects[hideObjectId];
-        if (hideObjectNetwork != null)
+        if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(hideObjectId,
+                out NetworkObject hideObjectNetwork))
         {
-            TransformToObject(hideObjectNetwork);
+            ApplyTransformation(hideObjectNetwork);
             ApplyTransformationClientRpc(hideObjectId);
         }
     }
@@ -52,47 +80,23 @@ public class HiderTransformation : NetworkBehaviour
     [ClientRpc]
     private void ApplyTransformationClientRpc(ulong hideObjectId)
     {
-        NetworkObject hideObjectNetwork = NetworkManager.Singleton.SpawnManager.SpawnedObjects[hideObjectId];
-        if (hideObjectNetwork != null)
+        if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(hideObjectId,
+                out NetworkObject hideObjectNetwork))
         {
-            TransformToObject(hideObjectNetwork);
-        }
-    }
-
-    private void TransformToObject(NetworkObject hideObjectNetwork)
-    {
-        MeshFilter hideObjectMeshFilter = hideObjectNetwork.GetComponent<MeshFilter>();
-        MeshRenderer hideObjectMeshRenderer = hideObjectNetwork.GetComponent<MeshRenderer>();
-
-        if (hideObjectMeshFilter != null && hideObjectMeshRenderer != null)
-        {
-            baseSkin.SetActive(false);
-            transformedSkin.SetActive(true);
-
-            transformedMeshFilter.mesh = hideObjectMeshFilter.mesh;
-            transformedMeshRenderer.materials = hideObjectMeshRenderer.materials;
-
-            isTransformed.Value = true;
+            ApplyTransformation(hideObjectNetwork);
         }
     }
 
     [ServerRpc(RequireOwnership = false)]
     private void RequestRevertServerRpc()
     {
-        RevertToOriginalSkinInternal();
+        RevertTransformation();
         RevertTransformationClientRpc();
     }
 
     [ClientRpc]
     private void RevertTransformationClientRpc()
     {
-        RevertToOriginalSkinInternal();
-    }
-
-    private void RevertToOriginalSkinInternal()
-    {
-        baseSkin.SetActive(true);
-        transformedSkin.SetActive(false);
-        isTransformed.Value = false;
+        RevertTransformation();
     }
 }

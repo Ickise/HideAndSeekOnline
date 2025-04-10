@@ -5,11 +5,10 @@ public class UIManagerNetwork : MonoBehaviour
 {
     public static UIManagerNetwork instance;
 
-    [Header("References")] [SerializeField]
-    private GameObject loadingUI;
+    [SerializeField, Header("References")] private GameObject loadingUI;
 
-    [SerializeField] private GameObject inGameUI;
     [SerializeField] private GameObject endGameUIScreen;
+    [SerializeField] private GameObject inGameUI;
 
     [SerializeField] private AbilityUI abilityUI;
     [SerializeField] private HealthBar healthBar;
@@ -58,25 +57,26 @@ public class UIManagerNetwork : MonoBehaviour
         inGameUI.SetActive(false);
     }
 
+    private void SetActiveUI(GameObject activeUI)
+    {
+        endGameUIScreen.SetActive(activeUI == endGameUIScreen);
+        loadingUI.SetActive(activeUI == loadingUI);
+        inGameUI.SetActive(activeUI == inGameUI);
+    }
+
     public void ShowEndGameUI()
     {
-        endGameUIScreen.SetActive(true);
-        loadingUI.SetActive(false);
-        inGameUI.SetActive(false);
+        SetActiveUI(endGameUIScreen);
     }
 
     public void ShowLoadingUI()
     {
-        loadingUI.SetActive(true);
-        inGameUI.SetActive(false);
-        endGameUIScreen.SetActive(false);
+        SetActiveUI(loadingUI);
     }
 
     public void ShowInGameUI()
     {
-        inGameUI.SetActive(true);
-        loadingUI.SetActive(false);
-        endGameUIScreen.SetActive(false);
+        SetActiveUI(inGameUI);
     }
 
     public void ResetUI()

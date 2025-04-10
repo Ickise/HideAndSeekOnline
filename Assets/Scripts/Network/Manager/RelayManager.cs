@@ -10,9 +10,22 @@ public class RelayManager : MonoBehaviour
 {
     public static RelayManager instance;
 
-    void Awake()
+    private void Awake()
     {
-        instance = this;
+        InitializeSingleton();
+    }
+
+    private void InitializeSingleton()
+    {
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     [ContextMenu("Create Relay")]

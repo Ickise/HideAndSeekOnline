@@ -11,6 +11,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField, Header("References")] private InputReader inputReader;
     [SerializeField] private NetworkManager networkManager;
     [SerializeField] private UIManagerNetwork uiManagerNetwork;
+    
     [SerializeField] private GameObject playerPrefab;
 
     [SerializeField, Header("Settings")] private string sceneName = "Game";
@@ -51,11 +52,21 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
     private void OnEnable()
     {
+        Subscribe();
+    }
+
+    private void Subscribe()
+    {
         UpdateManager.RegisterUpdate(this);
         inputReader.EnablePlayerInputs();
     }
 
     private void OnDisable()
+    {
+        Unsubscribe();
+    }
+
+    private void Unsubscribe()
     {
         UpdateManager.UnregisterUpdate(this);
         inputReader.DisablePlayerInputs();
@@ -64,16 +75,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     public void UpdateTick()
     {
         UpdateTimer();
-    }
-
-    public void SetHostGame()
-    {
-        NetworkManager.Singleton.StartHost();
-    }
-
-    public void SetClientGame()
-    {
-        NetworkManager.Singleton.StartClient();
     }
 
     private void UpdateTimer()

@@ -34,6 +34,7 @@ public class HiderTransformation : NetworkBehaviour
                 hit.transform.TryGetComponent(out NetworkObject networkObject))
             {
                 RequestTransformServerRpc(networkObject.NetworkObjectId);
+                RequestSetTransformationStateServerRpc(true);
             }
         }
     }
@@ -61,9 +62,13 @@ public class HiderTransformation : NetworkBehaviour
 
     private void SetTransformationState(bool transformed)
     {
+        if (IsServer)
+        {
+            isTransformed.Value = transformed;
+        }
+
         baseSkin.SetActive(!transformed);
         transformedSkin.SetActive(transformed);
-        isTransformed.Value = transformed;
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -75,6 +80,12 @@ public class HiderTransformation : NetworkBehaviour
             ApplyTransformation(hideObjectNetwork);
             ApplyTransformationClientRpc(hideObjectId);
         }
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void RequestSetTransformationStateServerRpc(bool transformed)
+    {
+        SetTransformationState(transformed);
     }
 
     [ClientRpc]

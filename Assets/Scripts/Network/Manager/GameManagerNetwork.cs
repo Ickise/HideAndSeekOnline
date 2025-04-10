@@ -184,7 +184,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         {
             if (availablePositions.Count == 0)
             {
-                Debug.LogError("Not enough spawn positions for all players!");
                 return;
             }
 

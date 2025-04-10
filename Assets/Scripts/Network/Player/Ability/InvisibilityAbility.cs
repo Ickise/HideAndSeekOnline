@@ -17,11 +17,11 @@ public class InvisibilityAbility : CooldownAbility
 
     private void EnableInvisibility()
     {
-        player.SetVisibility(true);
+        player.SetVisibility(false);
     }
 
     private void DisableInvisibility()
     {
-        player.SetVisibility(false);
+        player.SetVisibility(true);
     }
 }

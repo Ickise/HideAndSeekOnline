@@ -1,5 +1,3 @@
-using UnityEngine;
-
 public class InvisibilityAbility : CooldownAbility
 {
     private PlayerNetwork player;
@@ -12,12 +10,10 @@ public class InvisibilityAbility : CooldownAbility
 
     protected override void Activate()
     {
-        Debug.Log("Invisibility activated");
         player.SetInvisible(true);
 
         Timer.Register(duration, () =>
         {
-            Debug.Log("Invisibility ended");
             player.SetInvisible(false);
         });
     }

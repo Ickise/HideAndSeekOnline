@@ -17,14 +17,14 @@ public class PlayerNetwork : NetworkBehaviour
 
     private SkinnedMeshRenderer activeRenderer;
 
-    private UIManagerNetwork uiManager;
+    private UIManagerNetwork uiManagerNetwork;
 
     private NetworkVariable<ClassType> selectedClass = new NetworkVariable<ClassType>(ClassType.Speedy);
     private NetworkVariable<PlayerRole> playerRole = new NetworkVariable<PlayerRole>(PlayerRole.Hider);
 
     private void OnEnable()
     {
-        uiManager = UIManagerNetwork.instance;
+        uiManagerNetwork = UIManagerNetwork.instance;
     }
 
     public override void OnNetworkSpawn()
@@ -53,40 +53,6 @@ public class PlayerNetwork : NetworkBehaviour
         activeRenderer = isHider ? hiderRenderer : seekerRenderer;
     }
 
-    [ServerRpc(RequireOwnership = false)]
-    private void RequestClassSelectionServerRpc(ClassType newClass)
-    {
-        selectedClass.Value = newClass;
-        ApplyClassServerRpc();
-    }
-
-    [ServerRpc(RequireOwnership = false)]
-    private void ApplyClassServerRpc()
-    {
-        currentClass = CreateClass(selectedClass.Value);
-
-        if (currentClass != null)
-        {
-            ApplyClassEffectsClientRpc(selectedClass.Value);
-        }
-    }
-
-    [ClientRpc]
-    private void ApplyClassEffectsClientRpc(ClassType classType)
-    {
-        currentClass = CreateClass(classType);
-
-        if (IsOwner)
-        {
-            IAbility ability = currentClass.GetAbility();
-
-            uiManager.InitializeAbilityUI(ability);
-            uiManager.UpdateAbilityUI(classDatabase.GetClassData(classType)?.abilityIcon);
-        }
-
-        UpdateAppearance();
-        UpdateSkin(currentClass.Skin);
-    }
 
     private void UpdateSkin(Material skin)
     {
@@ -98,19 +64,6 @@ public class PlayerNetwork : NetworkBehaviour
         if (!IsOwner || currentClass == null) return;
 
         UseAbilityServerRpc();
-    }
-
-    [ServerRpc]
-    private void UseAbilityServerRpc()
-    {
-        currentClass?.ActivateAbility();
-        UseAbilityClientRpc();
-    }
-
-    [ClientRpc]
-    private void UseAbilityClientRpc()
-    {
-        currentClass?.ActivateAbility();
     }
 
     public void SetSpeedMultiplier(float multiplier)
@@ -147,5 +100,53 @@ public class PlayerNetwork : NetworkBehaviour
     public void SetVisibility(bool isVisible)
     {
         playerVisual.SetActive(isVisible);
+    }
+
+    [ServerRpc]
+    private void UseAbilityServerRpc()
+    {
+        currentClass?.ActivateAbility();
+        UseAbilityClientRpc();
+    }
+
+    [ClientRpc]
+    private void UseAbilityClientRpc()
+    {
+        currentClass?.ActivateAbility();
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void RequestClassSelectionServerRpc(ClassType newClass)
+    {
+        selectedClass.Value = newClass;
+        ApplyClassServerRpc();
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void ApplyClassServerRpc()
+    {
+        currentClass = CreateClass(selectedClass.Value);
+
+        if (currentClass != null)
+        {
+            ApplyClassEffectsClientRpc(selectedClass.Value);
+        }
+    }
+
+    [ClientRpc]
+    private void ApplyClassEffectsClientRpc(ClassType classType)
+    {
+        currentClass = CreateClass(classType);
+
+        if (IsOwner)
+        {
+            IAbility ability = currentClass.GetAbility();
+
+            uiManagerNetwork.InitializeAbilityUI(ability);
+            uiManagerNetwork.UpdateAbilityUI(classDatabase.GetClassData(classType)?.abilityIcon);
+        }
+
+        UpdateAppearance();
+        UpdateSkin(currentClass.Skin);
     }
 }

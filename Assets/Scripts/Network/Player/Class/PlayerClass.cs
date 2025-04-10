@@ -4,20 +4,21 @@ public abstract class PlayerClass
 {
     public string ClassName { get; protected set; }
     public Material Skin { get; protected set; }
-    protected IAbility ability;
+    
+    protected IAbility currentAbility;
 
     protected PlayerClass(string className, Material skin, IAbility ability)
     {
         ClassName = className;
         Skin = skin;
-        this.ability = ability;
+        currentAbility = ability;
     }
 
     public void ActivateAbility()
     {
-        if (ability.CanUse())
-            ability.UseAbility();
+        if (currentAbility.CanUse())
+            currentAbility.UseAbility();
     }
 
-    public IAbility GetAbility() => ability;
+    public IAbility GetAbility() => currentAbility;
 }

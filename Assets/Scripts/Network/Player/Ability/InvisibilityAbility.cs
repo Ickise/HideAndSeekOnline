@@ -1,9 +1,9 @@
 public class InvisibilityAbility : CooldownAbility
 {
     private PlayerNetwork player;
-    private float duration = 5f;
+    private float duration = 4f;
 
-    public InvisibilityAbility(PlayerNetwork player) : base(10f)
+    public InvisibilityAbility(PlayerNetwork player) : base(25f)
     {
         this.player = player;
     }

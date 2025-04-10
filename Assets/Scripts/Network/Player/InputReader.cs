@@ -1,37 +1,42 @@
-using System;
-using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine;
+using System;
 
 [CreateAssetMenu(menuName = "ScriptableObjects/InputReader")]
 public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions, PlayerInputActions.ICameraActions
 {
-    public event Action<Vector2> OnMoveEvent = delegate { };
     public event Action<Vector2> OnCameraRotationEvent = delegate { };
-    public event Action OnJumpEvent = delegate { };
-    public event Action OnHideEvent = delegate { };
-    public event Action OnAttackEvent = delegate { };
+    public event Action<Vector2> OnMoveEvent = delegate { };
     public event Action OnAbilityEvent = delegate { };
-    
-    private PlayerInputActions playerInput;
+    public event Action OnAttackEvent = delegate { };
+    public event Action OnHideEvent = delegate { };
+    public event Action OnJumpEvent = delegate { };
+
+    private PlayerInputActions playerInputActions;
 
     private void OnEnable()
     {
-        if (playerInput == null)
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (playerInputActions == null)
         {
-            playerInput = new PlayerInputActions();
-            playerInput.Player.SetCallbacks(this);
-            playerInput.Camera.SetCallbacks(this);
+            playerInputActions = new PlayerInputActions();
+            playerInputActions.Player.SetCallbacks(this);
+            playerInputActions.Camera.SetCallbacks(this);
         }
     }
 
     public void EnablePlayerInputs()
     {
-        playerInput.Enable();
+        playerInputActions.Enable();
     }
 
     public void DisablePlayerInputs()
     {
-        playerInput.Disable();
+        playerInputActions.Disable();
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -42,9 +47,9 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions, 
             return;
         }
 
-        OnMoveEvent.Invoke(playerInput.Player.Move.ReadValue<Vector2>());
+        OnMoveEvent.Invoke(playerInputActions.Player.Move.ReadValue<Vector2>());
     }
-    
+
     public void OnJump(InputAction.CallbackContext context)
     {
         if (!context.performed)
@@ -92,6 +97,6 @@ public class InputReader : ScriptableObject, PlayerInputActions.IPlayerActions, 
             return;
         }
 
-        OnCameraRotationEvent.Invoke(playerInput.Camera.CameraRotation.ReadValue<Vector2>());
+        OnCameraRotationEvent.Invoke(playerInputActions.Camera.CameraRotation.ReadValue<Vector2>());
     }
 }

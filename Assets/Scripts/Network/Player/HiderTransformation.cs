@@ -3,17 +3,14 @@ using UnityEngine;
 
 public class HiderTransformation : NetworkBehaviour
 {
-    [Header("References")] [SerializeField]
-    private PlayerNetwork playerNetwork;
-
-    [SerializeField] private GameObject baseSkin;
-    [SerializeField] private GameObject transformedSkin;
-    [SerializeField] private Camera playerCamera;
-    [SerializeField] private MeshFilter transformedMeshFilter;
+    [SerializeField, Header("References")] private PlayerNetwork playerNetwork;
     [SerializeField] private MeshRenderer transformedMeshRenderer;
+    [SerializeField] private MeshFilter transformedMeshFilter;
+    [SerializeField] private GameObject transformedSkin;
+    [SerializeField] private GameObject baseSkin;
+    [SerializeField] private Camera playerCamera;
 
-    [Header("Raycast Settings")] [SerializeField]
-    private float raycastDistance = 20f;
+    [SerializeField, Header("Settings")] private float raycastDistance = 20f;
 
     private NetworkVariable<bool> isTransformed = new NetworkVariable<bool>(
         false,

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class Timer : MonoBehaviour
@@ -16,7 +17,7 @@ public class Timer : MonoBehaviour
         instance.StartCoroutine(instance.RunTimer(duration, callback));
     }
 
-    private System.Collections.IEnumerator RunTimer(float duration, Action callback)
+    private IEnumerator RunTimer(float duration, Action callback)
     {
         yield return new WaitForSeconds(duration);
         callback?.Invoke();

@@ -1,4 +1,4 @@
 public interface IFixedUpdate
 {
-    void FixedUpdateTick();
+    public void FixedUpdateTick();
 }

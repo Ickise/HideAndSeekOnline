@@ -3,17 +3,19 @@ using System;
 
 public abstract class CooldownAbility : IAbility
 {
-    private float cooldownTime;
-    private float lastUseTime = -Mathf.Infinity;
-
     public event Action OnCooldownStarted;
     public event Action OnCooldownEnded;
+    
+    private float cooldownTime;
+    private float lastUseTime;
 
     protected CooldownAbility(float cooldown)
     {
         cooldownTime = cooldown;
     }
 
+    protected abstract void Activate();
+    
     public bool CanUse()
     {
         return Time.time >= lastUseTime + cooldownTime;
@@ -37,6 +39,4 @@ public abstract class CooldownAbility : IAbility
     }
 
     public float GetCooldownDuration() => cooldownTime;
-
-    protected abstract void Activate();
 }

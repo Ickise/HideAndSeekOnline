@@ -1,37 +1,32 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ClassDatabase", menuName = "Game/Class Database")]
+[CreateAssetMenu(menuName = "ScriptableObjects/Class Database")]
 public class ClassDatabase : ScriptableObject
 {
-    [SerializeField] private List<ClassData> classes;
+    [SerializeField, Header("Settings")] private List<ClassData> classes;
 
-    private Dictionary<ClassType, ClassData> lookup;
+    private Dictionary<ClassType, ClassData> classDatas;
 
     private void OnEnable()
     {
-        InitLookup();
+        InitializeDictionary();
     }
 
-    private void InitLookup()
+    private void InitializeDictionary()
     {
-        lookup = new Dictionary<ClassType, ClassData>();
+        classDatas = new Dictionary<ClassType, ClassData>();
         foreach (var data in classes)
         {
-            if (!lookup.ContainsKey(data.classType))
-                lookup[data.classType] = data;
+            classDatas.TryAdd(data.classType, data);
         }
     }
 
     public ClassData GetClassData(ClassType type)
     {
-        if (lookup == null || lookup.Count == 0)
-            InitLookup();
+        if (classDatas == null || classDatas.Count == 0)
+            InitializeDictionary();
 
-        if (lookup.TryGetValue(type, out var data))
-            return data;
-
-        Debug.LogWarning($"ClassData not found for class type: {type}");
-        return null;
+        return classDatas.GetValueOrDefault(type);
     }
 }

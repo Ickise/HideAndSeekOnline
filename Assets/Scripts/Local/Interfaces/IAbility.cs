@@ -1,9 +1,14 @@
+using System;
+
 public interface IAbility
 {
-    bool CanUse();                     
-    void UseAbility();             
-    float GetCooldownRemaining();    
-    float GetCooldownDuration();  
-    event System.Action OnCooldownStarted;
-    event System.Action OnCooldownEnded;
+    bool CanUse();
+    
+    void UseAbility();
+
+    event Action OnCooldownEnded;
+    event Action OnCooldownStarted;
+
+    float GetCooldownDuration();
+    float GetCooldownRemaining();
 }

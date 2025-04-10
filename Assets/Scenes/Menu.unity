@@ -6281,7 +6281,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   timerText: {fileID: 1685056631}
-  gameManager: {fileID: 214267203}
+  gameManagerNetwork: {fileID: 214267203}
 --- !u!114 &314735421
 MonoBehaviour:
   m_ObjectHideFlags: 0

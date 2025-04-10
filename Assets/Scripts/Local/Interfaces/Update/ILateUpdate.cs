@@ -1,4 +1,4 @@
 public interface ILateUpdate
 {
-    void LateUpdateTick();
+    public void LateUpdateTick();
 }

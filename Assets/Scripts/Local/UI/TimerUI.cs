@@ -1,25 +1,29 @@
-using System;
-using TMPro;
 using UnityEngine;
+using TMPro;
 
 public class TimerUI : MonoBehaviour, IUpdate
 {
+    [SerializeField, Header("References")] private GameManagerNetwork gameManagerNetwork;
     [SerializeField] private TextMeshProUGUI timerText;
-    [SerializeField] private GameManagerNetwork gameManager;
 
     private void OnEnable()
+    {
+        Subscribe();
+    }
+
+    private void Subscribe()
     {
         UpdateManager.RegisterUpdate(this);
     }
 
     private void OnDisable()
     {
-        UpdateManager.UnregisterUpdate(this);
+        Unsubscribe();
     }
 
-    private void Start()
+    private void Unsubscribe()
     {
-        gameManager = GameManagerNetwork.instance;
+        UpdateManager.UnregisterUpdate(this);
     }
 
     public void UpdateTick()
@@ -29,10 +33,10 @@ public class TimerUI : MonoBehaviour, IUpdate
 
     private void UpdateTextUI()
     {
-        if (gameManager == null || timerText == null)
+        if (gameManagerNetwork == null || timerText == null)
             return;
 
-        float timeRemaining = gameManager.GetTimer();
+        float timeRemaining = gameManagerNetwork.GetTimer();
 
         int minutes = Mathf.FloorToInt(timeRemaining / 60f);
         int seconds = Mathf.FloorToInt(timeRemaining % 60f);

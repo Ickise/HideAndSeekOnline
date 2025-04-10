@@ -8,19 +8,31 @@ public class CameraManager : MonoBehaviour, ILateUpdate
     [SerializeField, Header("Settings")] private float distance = 5f;
     [SerializeField] private float height = 2f;
     [SerializeField] private float rotationSpeed = 5f;
-
-    private Vector2 cameraRotation;
-
+    [SerializeField] private float yMinRotation = -30f;
+    [SerializeField] private float yMaxRotation = 60f;
+    
     private Transform playerTransform;
     private Transform cameraPivot;
 
+    private Vector2 cameraRotation;
+
     private void OnEnable()
+    {
+        Subscribe();
+    }
+
+    private void Subscribe()
     {
         inputReader.OnCameraRotationEvent += RotateCamera;
         UpdateManager.RegisterLateUpdate(this);
     }
 
     private void OnDisable()
+    {
+        Unsubscribe();
+    }
+    
+    private void Unsubscribe()
     {
         inputReader.OnCameraRotationEvent -= RotateCamera;
         UpdateManager.UnregisterLateUpdate(this);
@@ -41,7 +53,7 @@ public class CameraManager : MonoBehaviour, ILateUpdate
     {
         cameraRotation.x += rotationInput.x * rotationSpeed * Time.deltaTime;
         cameraRotation.y -= rotationInput.y * rotationSpeed * Time.deltaTime;
-        cameraRotation.y = Mathf.Clamp(cameraRotation.y, -30f, 60f);
+        cameraRotation.y = Mathf.Clamp(cameraRotation.y, yMinRotation, yMaxRotation);
 
         cameraPivot.localRotation = Quaternion.Euler(cameraRotation.y, cameraRotation.x, 0f);
 

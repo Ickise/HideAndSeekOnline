@@ -1,22 +1,23 @@
-using System;
 using System.Linq;
-using TMPro;
 using UnityEngine;
+using System;
+using TMPro;
 
 public class ConsoleUI : MonoBehaviour
 {
-    [SerializeField] TextMeshProUGUI text;
-    [SerializeField] int maxLineCount = 10;
+    [SerializeField, Header("References")] private TextMeshProUGUI text;
 
-    string myLog;
-    int lineCount;
+    [SerializeField, Header("Settings")] private int maxLineCount = 10;
 
-    void OnEnable()
+    private string myLog;
+    private int lineCount;
+
+    private void OnEnable()
     {
         Application.logMessageReceived += Log;
     }
 
-    void OnDisable()
+    private void OnDisable()
     {
         Application.logMessageReceived -= Log;
     }
@@ -48,14 +49,13 @@ public class ConsoleUI : MonoBehaviour
         if (lineCount > maxLineCount)
         {
             lineCount--;
-            // myLog = myLog.Substring(myLog.IndexOf("\n") + 1);
             myLog = DeleteLines(myLog, 1);
         }
 
         text.text = myLog;
     }
 
-    string DeleteLines(string message, int linesToRemove)
+    private string DeleteLines(string message, int linesToRemove)
     {
         return message.Split(Environment.NewLine.ToCharArray(), linesToRemove + 1).Skip(linesToRemove).FirstOrDefault();
     }

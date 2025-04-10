@@ -1,25 +1,40 @@
-using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine;
 
 public class AbilityUI : MonoBehaviour, IUpdate
 {
-    [SerializeField] private Image fillImage;
+    [SerializeField, Header("References")] private Image fillImage;
 
-    private IAbility ability;
+    private IAbility currentAbility;
 
     private void OnEnable()
+    {
+        Subscribe();
+    }
+
+    private void Subscribe()
     {
         UpdateManager.RegisterUpdate(this);
     }
 
     private void OnDisable()
     {
+        Unsubscribe();
+    }
+
+    private void Unsubscribe()
+    {
         UpdateManager.UnregisterUpdate(this);
+    }
+
+    public void UpdateTick()
+    {
+        FillImage();
     }
 
     public void Initialize(IAbility ability)
     {
-        this.ability = ability;
+        currentAbility = ability;
 
         fillImage.fillAmount = 1f;
 
@@ -32,17 +47,12 @@ public class AbilityUI : MonoBehaviour, IUpdate
         fillImage.sprite = newSprite;
     }
 
-    public void UpdateTick()
-    {
-        FillImage();
-    }
-
     private void FillImage()
     {
-        if (ability == null || ability.GetCooldownDuration() <= 0) return;
+        if (currentAbility == null || currentAbility.GetCooldownDuration() <= 0) return;
 
-        float remaining = ability.GetCooldownRemaining();
-        float duration = ability.GetCooldownDuration();
+        float remaining = currentAbility.GetCooldownRemaining();
+        float duration = currentAbility.GetCooldownDuration();
 
         fillImage.fillAmount = 1f - (remaining / duration);
     }

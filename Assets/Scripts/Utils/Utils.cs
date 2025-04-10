@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-public static class ListExtensions
+public static class Utils
 {
     private static System.Random rng = new System.Random();
 
@@ -21,9 +21,7 @@ public static class ListExtensions
         for (int i = players.Count - 1; i > 0; i--)
         {
             int j = random.Next(0, i + 1);
-            var temp = players[i]; 
-            players[i] = players[j];
-            players[j] = temp;
+            (players[i], players[j]) = (players[j], players[i]);
         }
     }
 }

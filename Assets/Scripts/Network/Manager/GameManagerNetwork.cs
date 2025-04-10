@@ -184,7 +184,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
             activePlayers.Add(newPlayer);
         }
 
-        ListExtensions.ShufflePlayers(players);
+        Utils.ShufflePlayers(players);
 
         int totalPlayers = players.Count;
         int seekersCount = Mathf.Clamp((totalPlayers - 1) / 5 + 1, 1, totalPlayers - 1);

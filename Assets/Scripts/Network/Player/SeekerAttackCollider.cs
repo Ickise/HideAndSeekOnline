@@ -30,7 +30,9 @@ public class SeekerAttackCollider : MonoBehaviour
     private void HandleTargetCollision(PlayerNetwork targetPlayer)
     {
         if (targetPlayer.GetRole() != PlayerRole.Hider) return;
-
+        
+        AudioManagerNetwork.instance.PlaySoundForAll(1);
+        
         if (targetPlayer.TryGetComponent(out PlayerHealth targetHealth))
         {
             targetHealth.TakeDamage(attackDamage);

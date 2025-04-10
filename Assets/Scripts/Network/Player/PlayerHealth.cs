@@ -66,6 +66,7 @@ public class PlayerHealth : NetworkBehaviour
         if (IsDead())
         {
             HandleDeath();
+            AudioManagerNetwork.instance.PlaySoundForAll(2);
         }
     }
 

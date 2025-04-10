@@ -9,8 +9,8 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     public static GameManagerNetwork instance;
 
     [SerializeField, Header("References")] private InputReader inputReader;
-    [SerializeField] private NetworkManager networkManager;
     [SerializeField] private UIManagerNetwork uiManagerNetwork;
+    [SerializeField] private NetworkManager networkManager;
     [SerializeField] private MouseManager mouseManager;
 
     [SerializeField] private GameObject playerPrefab;

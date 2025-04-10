@@ -46,6 +46,8 @@ public class HiderTransformation : NetworkBehaviour
         {
             SetTransformationState(true);
             UpdateTransformedAppearance(hideObjectMeshFilter, hideObjectMeshRenderer);
+            
+            AudioManagerNetwork.instance.PlaySoundForAll(3);
         }
     }
 
@@ -58,6 +60,8 @@ public class HiderTransformation : NetworkBehaviour
     private void RevertTransformation()
     {
         SetTransformationState(false);
+        
+        AudioManagerNetwork.instance.PlaySoundForAll(3);
     }
 
     private void SetTransformationState(bool transformed)

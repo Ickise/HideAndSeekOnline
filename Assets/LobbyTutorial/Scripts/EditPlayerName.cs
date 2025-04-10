@@ -1,56 +1,54 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class EditPlayerName : MonoBehaviour {
-
-
+public class EditPlayerName : MonoBehaviour
+{
     public static EditPlayerName Instance { get; private set; }
-
-
     public event EventHandler OnNameChanged;
 
+    [SerializeField, Header("References")] private TextMeshProUGUI playerNameText;
 
-    [SerializeField] private TextMeshProUGUI playerNameText;
+    [SerializeField, Header("Settings")] private string playerName = "ENTER NAME HERE";
 
-
-    private string playerName = "ENTER NAME HERE";
-
-
-    private void Awake() {
+    private void Awake()
+    {
         Instance = this;
 
-        GetComponent<Button>().onClick.AddListener(() => {
-            UI_InputWindow.Show_Static("Player Name", playerName, "abcdefghijklmnopqrstuvxywzABCDEFGHIJKLMNOPQRSTUVXYWZ .,-", 20,
-            () => {
-                // Cancel
-            },
-            (string newName) => {
-                playerName = newName;
+        GetComponent<Button>().onClick.AddListener(() =>
+        {
+            UI_InputWindow.Show_Static("Player Name", playerName,
+                "abcdefghijklmnopqrstuvxywzABCDEFGHIJKLMNOPQRSTUVXYWZ .,-", 20,
+                () =>
+                {
+                    // Cancel
+                },
+                (string newName) =>
+                {
+                    playerName = newName;
 
-                playerNameText.text = playerName;
+                    playerNameText.text = playerName;
 
-                OnNameChanged?.Invoke(this, EventArgs.Empty);
-            });
+                    OnNameChanged?.Invoke(this, EventArgs.Empty);
+                });
         });
 
         playerNameText.text = playerName;
     }
 
-    private void Start() {
+    private void Start()
+    {
         OnNameChanged += EditPlayerName_OnNameChanged;
     }
 
-    private void EditPlayerName_OnNameChanged(object sender, EventArgs e) {
+    private void EditPlayerName_OnNameChanged(object sender, EventArgs e)
+    {
         LobbyManager.instance.UpdatePlayerName(GetPlayerName());
     }
 
-    public string GetPlayerName() {
+    public string GetPlayerName()
+    {
         return playerName;
     }
-
-
 }

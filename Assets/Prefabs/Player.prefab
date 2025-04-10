@@ -263,6 +263,8 @@ MonoBehaviour:
   distance: 5
   height: 2
   rotationSpeed: 5
+  yMinRotation: -30
+  yMaxRotation: 60
 --- !u!1 &2648112072230494506
 GameObject:
   m_ObjectHideFlags: 0
@@ -273,7 +275,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8732559554561596411}
   m_Layer: 0
-  m_Name: ParentCamera
+  m_Name: CameraParent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -456,11 +458,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
+  groundCheckDistance: 0.2
+  groundCheckRadius: 0.2
   groundLayers:
     serializedVersion: 2
     m_Bits: 64
-  groundCheckDistance: 0.2
-  groundCheckRadius: 0.2
 --- !u!54 &2727092944359613701
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -548,11 +550,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   playerNetwork: {fileID: 8766877571379827177}
-  baseSkin: {fileID: 6204432028873062795}
-  transformedSkin: {fileID: 334847686993240255}
-  playerCamera: {fileID: 7377558710664579704}
-  transformedMeshFilter: {fileID: 8179244664083182994}
   transformedMeshRenderer: {fileID: 57069360851725978}
+  transformedMeshFilter: {fileID: 8179244664083182994}
+  transformedSkin: {fileID: 334847686993240255}
+  baseSkin: {fileID: 6204432028873062795}
+  playerCamera: {fileID: 7377558710664579704}
   raycastDistance: 20
 --- !u!114 &7086820172117002789
 MonoBehaviour:
@@ -567,13 +569,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
-  maxHealth: 100
+  inputController: {fileID: 2809450471114362469}
+  playerNetwork: {fileID: 8766877571379827177}
   spectatorCamera: {fileID: 1954238582123707969}
-  playerCameraParent: {fileID: 2648112072230494506}
+  cameraParent: {fileID: 2648112072230494506}
   playerVisuals: {fileID: 4927391698114045115}
   playerCollider: {fileID: 7804541391504103845}
-  playerNetwork: {fileID: 8766877571379827177}
-  playerNetworkInputController: {fileID: 2809450471114362469}
+  maxHealth: 100
 --- !u!1 &4927391698114045115
 GameObject:
   m_ObjectHideFlags: 0
@@ -586,7 +588,7 @@ GameObject:
   - component: {fileID: 6289484717718959465}
   - component: {fileID: 7423031946223410859}
   m_Layer: 0
-  m_Name: Visual
+  m_Name: PlayerVisuals
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

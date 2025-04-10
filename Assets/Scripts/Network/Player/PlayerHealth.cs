@@ -3,13 +3,17 @@ using UnityEngine;
 
 public class PlayerHealth : NetworkBehaviour
 {
-    [SerializeField] private float maxHealth = 100f;
-    [SerializeField] private Camera spectatorCamera;
-    [SerializeField] private GameObject playerCameraParent;
-    [SerializeField] private GameObject playerVisuals;
-    [SerializeField] private Collider playerCollider;
+    [SerializeField, Header("References")] private PlayerNetworkInputController inputController;
     [SerializeField] private PlayerNetwork playerNetwork;
-    [SerializeField] private PlayerNetworkInputController playerNetworkInputController;
+
+    [SerializeField] private Camera spectatorCamera;
+    
+    [SerializeField] private GameObject cameraParent;
+    [SerializeField] private GameObject playerVisuals;
+    
+    [SerializeField] private Collider playerCollider;
+    
+    [SerializeField, Header("Settings")] private float maxHealth = 100f;
 
     private NetworkVariable<float> currentHealth = new NetworkVariable<float>(
         100f,
@@ -18,67 +22,89 @@ public class PlayerHealth : NetworkBehaviour
     );
 
     private UIManagerNetwork uiManager;
+    private GameManagerNetwork gameManagerNetwork;
 
     public override void OnNetworkSpawn()
     {
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        gameManagerNetwork = GameManagerNetwork.instance;
+
         if (IsServer)
         {
-            currentHealth.Value = maxHealth;
+            ResetHealth();
         }
 
         if (IsOwner)
         {
-            uiManager = UIManagerNetwork.instance;
-            uiManager.InitializeHealthBar(this);
+            InitializeUI();
         }
+    }
+
+    private void ResetHealth()
+    {
+        currentHealth.Value = maxHealth;
+    }
+
+    private void InitializeUI()
+    {
+        uiManager = UIManagerNetwork.instance;
+        uiManager.InitializeHealthBar(this);
     }
 
     public void TakeDamage(float damage)
     {
-        if (IsServer)
+        if (!IsServer) return;
+
+        currentHealth.Value = Mathf.Max(0, currentHealth.Value - damage);
+
+        if (IsDead())
         {
-            currentHealth.Value = Mathf.Max(0, currentHealth.Value - damage);
-            if (currentHealth.Value <= 0)
-            {
-                HandleDeath();
-            }
+            HandleDeath();
         }
     }
 
-    public float GetHealth()
-    {
-        return currentHealth.Value;
-    }
+    public float GetHealth() => currentHealth.Value;
 
-    public float GetMaxHealth()
-    {
-        return maxHealth;
-    }
+    public float GetMaxHealth() => maxHealth;
+
+    private bool IsDead() => currentHealth.Value <= 0;
 
     private void HandleDeath()
     {
-        Debug.Log($"Player {OwnerClientId} has died");
+        if (IsServer)
+        {
+            NotifyGameManager();
+        }
 
-        if (!IsServer) return;
+        UpdateDeathStateClientRpc();
+    }
 
-        GameManagerNetwork.instance.UnregisterPlayer(playerNetwork);
-        
-        GameManagerNetwork.instance.CheckGameEnd();
+    private void NotifyGameManager()
+    {
+        gameManagerNetwork.UnregisterPlayer(playerNetwork);
+        gameManagerNetwork.CheckGameEnd();
+    }
 
-        HandleDeathClientRpc();
+    private void DisablePlayerControls()
+    {
+        inputController.enabled = false;
+        cameraParent.SetActive(false);
+        spectatorCamera.gameObject.SetActive(true);
     }
 
     [ClientRpc]
-    private void HandleDeathClientRpc()
+    private void UpdateDeathStateClientRpc()
     {
-        Debug.Log($"Updating death state for player {OwnerClientId} on all clients");
-
         playerVisuals.SetActive(false);
         playerCollider.enabled = false;
 
-        if (!IsOwner) return;
-        playerNetworkInputController.enabled = false;
-        playerCameraParent.SetActive(false);
-        spectatorCamera.gameObject.SetActive(true);
+        if (IsOwner)
+        {
+            DisablePlayerControls();
+        }
     }
 }

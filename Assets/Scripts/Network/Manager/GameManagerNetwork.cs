@@ -154,6 +154,16 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         if (!IsServer) return;
 
+        DestroyExistingPlayers();
+        SpawnNewPlayers();
+        AssignPlayerRoles();
+
+        StartGameClientRpc();
+        gameTimer.Value = 300f;
+    }
+
+    private void DestroyExistingPlayers()
+    {
         foreach (var player in players)
         {
             if (player != null)
@@ -164,7 +174,10 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         players.Clear();
         activePlayers.Clear();
+    }
 
+    private void SpawnNewPlayers()
+    {
         List<Vector3> availablePositions = new List<Vector3>(spawnPositions);
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
@@ -187,7 +200,10 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
             players.Add(newPlayer);
             activePlayers.Add(newPlayer);
         }
+    }
 
+    private void AssignPlayerRoles()
+    {
         Utils.ShufflePlayers(players);
 
         int totalPlayers = players.Count;
@@ -202,9 +218,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         {
             players[i].SetRole(PlayerRole.Hider);
         }
-
-        StartGameClientRpc();
-        gameTimer.Value = 300f;
     }
 
     public float GetTimer()

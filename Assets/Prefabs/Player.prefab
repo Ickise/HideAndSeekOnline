@@ -435,16 +435,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
-  playerRb: {fileID: 2727092944359613701}
-  playerCollisionHandler: {fileID: 8269169976725070641}
-  cameraPivot: {fileID: 6946004819791741945}
+  playerRigidbody: {fileID: 2727092944359613701}
+  collisionHandler: {fileID: 8269169976725070641}
+  cameraAnchor: {fileID: 6946004819791741945}
   cameraManager: {fileID: 2585880561648949060}
   mainCamera: {fileID: 2648112072230494506}
   playerNetwork: {fileID: 8766877571379827177}
-  playerNetworkRotation: {fileID: 6289484717718959465}
-  movementSpeed: 5
+  rotationController: {fileID: 6289484717718959465}
+  moveSpeed: 5
   jumpForce: 5
-  customGravity: -9.81
+  gravityForce: -9.81
 --- !u!114 &8269169976725070641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -533,9 +533,9 @@ MonoBehaviour:
   attackColliderPrefab: {fileID: 5293292705501213233, guid: cd58441adb1a44749b53a7be88a33452, type: 3}
   playerVisuals: {fileID: 4927391698114045115}
   attackDamage: 20
-  selfDamage: 10
-  attackRange: 2
   attackDuration: 0.5
+  attackRange: 2
+  selfDamage: 10
 --- !u!114 &3130866011115117238
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -3,19 +3,22 @@ using UnityEngine;
 
 public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, ILateUpdate
 {
-    [SerializeField, Header("References")] private Rigidbody playerRb;
-    [SerializeField] private PlayerCollisionHandler playerCollisionHandler;
-    [SerializeField] private Transform cameraPivot;
+    [SerializeField, Header("References")] private PlayerNetworkRotation rotationController;
+    [SerializeField] private PlayerCollisionHandler collisionHandler;
     [SerializeField] private CameraManager cameraManager;
-    [SerializeField] private GameObject mainCamera;
     [SerializeField] private PlayerNetwork playerNetwork;
-    [SerializeField] private PlayerNetworkRotation playerNetworkRotation;
 
-    [SerializeField, Header("Settings")] private float movementSpeed = 5f;
+    [SerializeField] private Transform cameraAnchor;
+
+    [SerializeField] private GameObject mainCamera;
+
+    [SerializeField] private Rigidbody playerRigidbody;
+
+    [SerializeField, Header("Settings")] private float moveSpeed = 5f;
+    [SerializeField] private float gravityForce = -9.81f;
     [SerializeField] private float jumpForce = 5f;
-    [SerializeField] private float customGravity = -9.81f;
 
-    private Vector2 inputDirection;
+    private Vector2 movementInput;
 
     private NetworkVariable<Quaternion> cameraRotation = new NetworkVariable<Quaternion>(
         default,
@@ -27,16 +30,25 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
     {
         mainCamera.SetActive(IsOwner);
 
-        if (IsOwner)
-        {
-            UpdateManager.RegisterUpdate(this);
-            UpdateManager.RegisterFixedUpdate(this);
-            UpdateManager.RegisterLateUpdate(this);
-            cameraManager.Setup(transform, cameraPivot);
-        }
+        if (!IsOwner) return;
+
+        RegisterUpdateHandlers();
+        cameraManager.Setup(transform, cameraAnchor);
     }
 
     private void OnDisable()
+    {
+        UnregisterUpdateHandlers();
+    }
+
+    private void RegisterUpdateHandlers()
+    {
+        UpdateManager.RegisterUpdate(this);
+        UpdateManager.RegisterFixedUpdate(this);
+        UpdateManager.RegisterLateUpdate(this);
+    }
+
+    private void UnregisterUpdateHandlers()
     {
         UpdateManager.UnregisterUpdate(this);
         UpdateManager.UnregisterFixedUpdate(this);
@@ -47,86 +59,70 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
     {
         if (!IsOwner) return;
 
-        cameraRotation.Value = cameraPivot.rotation;
+        cameraRotation.Value = cameraAnchor.rotation;
     }
 
     public void FixedUpdateTick()
     {
         if (!IsOwner) return;
 
-        ApplyCustomGravity();
-        Move();
+        ApplyGravity();
+        ProcessMovement();
     }
 
     public void LateUpdateTick()
     {
         if (!IsOwner) return;
 
-        cameraPivot.rotation = cameraRotation.Value;
+        cameraAnchor.rotation = cameraRotation.Value;
     }
 
-    public void SetMovementInput(Vector2 newMovementInput)
+    public void SetMovementInput(Vector2 input)
     {
         if (IsOwner)
         {
-            inputDirection = newMovementInput;
+            movementInput = input;
         }
     }
 
     public void TriggerJump()
     {
-        if (IsOwner && playerCollisionHandler.IsGrounded())
+        if (IsOwner && collisionHandler.IsGrounded())
         {
             RequestJumpServerRpc();
         }
     }
 
-    [ServerRpc(RequireOwnership = false)]
-    private void RequestJumpServerRpc()
+    private void PerformJump()
     {
-        if (!playerCollisionHandler.IsGrounded()) return;
-
-        NotifyJumpClientRpc();
+        playerRigidbody.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
     }
 
-    [ClientRpc]
-    private void NotifyJumpClientRpc()
+    private void ApplyGravity()
     {
-        if (!IsOwner) return;
-
-        ApplyJump();
-    }
-
-    private void ApplyJump()
-    {
-        playerRb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-    }
-
-    private void ApplyCustomGravity()
-    {
-        if (!playerCollisionHandler.IsGrounded())
+        if (!collisionHandler.IsGrounded())
         {
-            playerRb.AddForce(Vector3.up * customGravity, ForceMode.Acceleration);
+            playerRigidbody.AddForce(Vector3.up * gravityForce, ForceMode.Acceleration);
         }
     }
 
-    private void Move()
+    private void ProcessMovement()
     {
-        Vector3 moveDirection = ComputeMoveDirection();
-        playerRb.linearVelocity = new Vector3(moveDirection.x, playerRb.linearVelocity.y, moveDirection.z);
+        Vector3 direction = CalculateMovementDirection();
+        playerRigidbody.linearVelocity = new Vector3(direction.x, playerRigidbody.linearVelocity.y, direction.z);
 
-        playerNetworkRotation.RotatePlayer();
+        rotationController.RotatePlayer();
     }
 
-    private Vector3 ComputeMoveDirection()
+    private Vector3 CalculateMovementDirection()
     {
-        Vector3 forward = GetFlattenedDirection(cameraPivot.forward);
-        Vector3 right = GetFlattenedDirection(cameraPivot.right);
-        Vector3 moveDirection = forward * inputDirection.y + right * inputDirection.x;
-        return moveDirection.normalized * (movementSpeed * playerNetwork.GetSpeedMultiplier());
+        Vector3 forward = FlattenDirection(cameraAnchor.forward);
+        Vector3 right = FlattenDirection(cameraAnchor.right);
+        Vector3 direction = forward * movementInput.y + right * movementInput.x;
+        return direction.normalized * (moveSpeed * playerNetwork.GetSpeedMultiplier());
     }
 
-    private Vector3 GetFlattenedDirection(Vector3 direction)
+    private Vector3 FlattenDirection(Vector3 direction)
     {
         direction.y = 0f;
         return direction.normalized;
@@ -137,5 +133,21 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
         if (!IsOwner) return;
 
         cameraRotation.Value = newRotation;
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void RequestJumpServerRpc()
+    {
+        if (!collisionHandler.IsGrounded()) return;
+
+        NotifyJumpClientRpc();
+    }
+
+    [ClientRpc]
+    private void NotifyJumpClientRpc()
+    {
+        if (!IsOwner) return;
+
+        PerformJump();
     }
 }

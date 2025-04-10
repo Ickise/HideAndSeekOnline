@@ -375,27 +375,34 @@ public class LobbyManager : MonoBehaviour
     {
         Player player = GetPlayer();
 
-        joinedLobby = await LobbyService.Instance.JoinLobbyByIdAsync(selectedLobby.Id, new JoinLobbyByIdOptions
+        try
         {
-            Player = player
-        });
+            joinedLobby = await LobbyService.Instance.JoinLobbyByIdAsync(selectedLobby.Id, new JoinLobbyByIdOptions
+            {
+                Player = player
+            });
 
-        Debug.Log("Joined lobby: " + joinedLobby.Name);
+            if (joinedLobby.Data != null && joinedLobby.Data.ContainsKey(keyStartGameRelayCode))
+            {
+                string relayCode = joinedLobby.Data[keyStartGameRelayCode].Value;
 
-        OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
+                bool relayJoined = await RelayManager.instance.JoinRelay(relayCode);
 
-        if (joinedLobby.Data != null && joinedLobby.Data.ContainsKey(keyStartGameRelayCode))
-        {
-            string relayCode = joinedLobby.Data[keyStartGameRelayCode].Value;
-            Debug.Log("Connecting to relay with code: " + relayCode);
-            RelayManager.instance.JoinRelay(relayCode);
+                if (!relayJoined)
+                {
+                    LeaveLobby();
+                    return;
+                }
+            }
+
+            OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
         }
-        else
+        catch (LobbyServiceException e)
         {
-            Debug.LogError("No Relay Code found in joinedLobby data!");
+            Debug.LogError($"Failed to join lobby: {e.Message}");
         }
     }
-
+    
     public async void UpdatePlayerName(string playerName)
     {
         this.playerName = playerName;

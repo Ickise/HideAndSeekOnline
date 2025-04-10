@@ -54,7 +54,7 @@ public class RelayManager : MonoBehaviour
         }
     }
 
-    public async void JoinRelay(string joinCode)
+    public async Task<bool> JoinRelay(string joinCode)
     {
         try
         {
@@ -65,10 +65,12 @@ public class RelayManager : MonoBehaviour
             NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
             NetworkManager.Singleton.StartClient();
+            return true;
         }
         catch (RelayServiceException e)
         {
-            Debug.Log(e);
+            Debug.LogError($"Failed to join relay: {e.Message}");
+            return false;
         }
     }
 }

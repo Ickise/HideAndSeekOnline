@@ -111,7 +111,7 @@ public class PlayerNetworkMovement : NetworkBehaviour, IUpdate, IFixedUpdate, IL
         Vector3 direction = CalculateMovementDirection();
         playerRigidbody.linearVelocity = new Vector3(direction.x, playerRigidbody.linearVelocity.y, direction.z);
 
-        rotationController.RotatePlayer();
+        rotationController.SmoothRotatePlayer();
     }
 
     private Vector3 CalculateMovementDirection()

@@ -48,13 +48,13 @@ public class PlayerNetworkRotation : NetworkBehaviour, IUpdate
         }
     }
 
-    private void UpdateRotationFromCamera()
+    public void UpdateRotationFromCamera()
     {
         Quaternion targetRotation = Quaternion.Euler(0f, cameraAnchor.rotation.eulerAngles.y, 0f);
         playerRotation.Value = targetRotation;
     }
 
-    private void SmoothRotatePlayer()
+    public void SmoothRotatePlayer()
     {
         transform.rotation =
             Quaternion.Lerp(transform.rotation, playerRotation.Value, rotationLerpSpeed * Time.deltaTime);

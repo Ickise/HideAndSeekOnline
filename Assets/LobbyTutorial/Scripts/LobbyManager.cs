@@ -72,6 +72,11 @@ public class LobbyManager : MonoBehaviour
         HandleLobbyPolling();
     }
 
+    public void QuitGame()
+    {
+        Application.Quit();
+    }
+
     public async void Authenticate(string playerName)
     {
         this.playerName = playerName;

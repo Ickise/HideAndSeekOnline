@@ -17,7 +17,7 @@ public class EditPlayerName : MonoBehaviour {
     [SerializeField] private TextMeshProUGUI playerNameText;
 
 
-    private string playerName = "YOUR NAME";
+    private string playerName = "ENTER NAME HERE";
 
 
     private void Awake() {

@@ -1028,7 +1028,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   winnerText: {fileID: 1783123890}
   menuSceneName: Menu
-  gameSceneName: Game
 --- !u!1001 &60708203
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15298,7 +15297,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 53146577}
         m_TargetAssemblyTypeName: EndGameUI, Assembly-CSharp
-        m_MethodName: OnQuitButton
+        m_MethodName: HandleQuitButton
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -15875,7 +15874,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 53146577}
         m_TargetAssemblyTypeName: EndGameUI, Assembly-CSharp
-        m_MethodName: OnReplayButton
+        m_MethodName: HandleReplayButton
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -30098,8 +30097,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   loadingUI: {fileID: 918653097}
-  inGameUI: {fileID: 314735418}
   endGameUIScreen: {fileID: 53146575}
+  inGameUI: {fileID: 314735418}
   abilityUI: {fileID: 314735421}
   healthBar: {fileID: 408019278}
   endGameUI: {fileID: 53146577}

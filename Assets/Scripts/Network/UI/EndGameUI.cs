@@ -14,39 +14,44 @@ public class EndGameUI : MonoBehaviour
 
     private void Start()
     {
-        Initialize();
+        InitializeManagers();
     }
 
-    private void Initialize()
+    private void InitializeManagers()
     {
         gameManagerNetwork = GameManagerNetwork.instance;
         uiManagerNetwork = UIManagerNetwork.instance;
     }
 
-    public void OnReplayButton()
+    public void HandleReplayButton()
     {
         if (!NetworkManager.Singleton.IsHost) return;
 
-        uiManagerNetwork.ResetUI();
+        ResetGameUI();
         gameManagerNetwork.StartGame();
     }
 
     public void UpdateWinnerText(string text)
     {
-        if (winnerText != null)
-        {
-            winnerText.text = text;
-        }
+        if (winnerText == null) return;
+
+        winnerText.text = text;
     }
 
-    public void OnQuitButton()
+    public void HandleQuitButton()
     {
-        gameManagerNetwork.ResetGame();
+        gameManagerNetwork.ResetGameState();
+        ResetGameUI();
+        LoadMenuScene();
+    }
 
-        gameManagerNetwork.SignOutPlayer();
-
+    private void ResetGameUI()
+    {
         uiManagerNetwork.ResetUI();
+    }
 
+    private void LoadMenuScene()
+    {
         SceneManager.LoadScene(menuSceneName);
     }
 }

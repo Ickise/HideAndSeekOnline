@@ -241,6 +241,12 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         AuthenticationService.Instance.SignOut();
     }
+    
+    public void ResetGameState()
+    {
+        ResetGame();
+        SignOutPlayer();
+    }
 
     private void EndGame(bool seekersWin)
     {

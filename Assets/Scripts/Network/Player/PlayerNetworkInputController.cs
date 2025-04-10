@@ -4,16 +4,17 @@ using UnityEngine;
 public class PlayerNetworkInputController : NetworkBehaviour
 {
     [SerializeField, Header("References")] private InputReader inputReader;
-    [SerializeField] private PlayerNetworkMovement playerMovement;
+    [SerializeField] private HiderTransformation transformationController;
+    [SerializeField] private PlayerNetworkMovement movementController;
     [SerializeField] private PlayerNetwork playerNetwork;
-    [SerializeField] private HiderTransformation hiderTransformation;
+
     [SerializeField] private GameObject attackColliderPrefab;
     [SerializeField] private GameObject playerVisuals;
 
     [SerializeField, Header("Settings")] private float attackDamage = 20f;
-    [SerializeField] private float selfDamage = 10f;
-    [SerializeField] private float attackRange = 2f;
     [SerializeField] private float attackDuration = 0.5f;
+    [SerializeField] private float attackRange = 2f;
+    [SerializeField] private float selfDamage = 10f;
 
     public override void OnNetworkSpawn()
     {
@@ -23,78 +24,76 @@ public class PlayerNetworkInputController : NetworkBehaviour
             return;
         }
 
-        inputReader.OnMoveEvent += OnMoveEvent;
-        inputReader.OnJumpEvent += OnJumpEvent;
-        inputReader.OnAbilityEvent += OnAbilityEvent;
-        inputReader.OnHideEvent += OnHideEvent;
-        inputReader.OnAttackEvent += OnAttackEvent;
+        RegisterInputEvents();
     }
 
     public override void OnNetworkDespawn()
     {
         if (IsOwner)
         {
-            inputReader.OnMoveEvent -= OnMoveEvent;
-            inputReader.OnJumpEvent -= OnJumpEvent;
-            inputReader.OnAbilityEvent -= OnAbilityEvent;
-            inputReader.OnHideEvent -= OnHideEvent;
-            inputReader.OnAttackEvent -= OnAttackEvent;
+            UnregisterInputEvents();
         }
     }
 
     private void OnDisable()
     {
-        inputReader.OnMoveEvent -= OnMoveEvent;
-        inputReader.OnJumpEvent -= OnJumpEvent;
-        inputReader.OnAbilityEvent -= OnAbilityEvent;
-        inputReader.OnHideEvent -= OnHideEvent;
-        inputReader.OnAttackEvent -= OnAttackEvent;
+        UnregisterInputEvents();
     }
 
-    private void OnMoveEvent(Vector2 movement)
+    private void RegisterInputEvents()
     {
-        playerMovement.SetMovementInput(movement);
+        inputReader.OnMoveEvent += HandleMoveInput;
+        inputReader.OnJumpEvent += HandleJumpInput;
+        inputReader.OnAbilityEvent += HandleAbilityInput;
+        inputReader.OnHideEvent += HandleHideInput;
+        inputReader.OnAttackEvent += HandleAttackInput;
     }
 
-    private void OnJumpEvent()
+    private void UnregisterInputEvents()
     {
-        playerMovement.TriggerJump();
+        inputReader.OnMoveEvent -= HandleMoveInput;
+        inputReader.OnJumpEvent -= HandleJumpInput;
+        inputReader.OnAbilityEvent -= HandleAbilityInput;
+        inputReader.OnHideEvent -= HandleHideInput;
+        inputReader.OnAttackEvent -= HandleAttackInput;
     }
 
-    private void OnAbilityEvent()
+    private void HandleMoveInput(Vector2 movement)
     {
-        if (playerNetwork == null) return;
-
-        playerNetwork.TriggerAbility();
+        movementController.SetMovementInput(movement);
     }
 
-    private void OnHideEvent()
+    private void HandleJumpInput()
     {
-        hiderTransformation.TryTransform();
+        movementController.TriggerJump();
     }
 
-    private void OnAttackEvent()
+    private void HandleAbilityInput()
+    {
+        playerNetwork?.TriggerAbility();
+    }
+
+    private void HandleHideInput()
+    {
+        transformationController.TryTransform();
+    }
+
+    private void HandleAttackInput()
     {
         if (playerNetwork.GetRole() != PlayerRole.Seeker) return;
 
-        RequestAttackServerRpc();
+        ExecuteAttackServerRpc();
     }
 
     [ServerRpc]
-    private void RequestAttackServerRpc()
+    private void ExecuteAttackServerRpc()
     {
-        Transform visualTransform = playerVisuals.transform;
+        if (playerVisuals == null) return;
 
-        if (visualTransform == null)
-        {
-            Debug.LogError("PlayerVisuals not found!");
-            return;
-        }
+        Vector3 forwardDirection = playerVisuals.transform.forward;
+        Vector3 spawnPosition = playerVisuals.transform.position + forwardDirection * attackRange;
 
-        Vector3 forwardDirection = visualTransform.forward;
-        Vector3 spawnPosition = visualTransform.position + forwardDirection * attackRange;
-
-        GameObject attackCollider = Instantiate(attackColliderPrefab, spawnPosition, visualTransform.rotation);
+        GameObject attackCollider = Instantiate(attackColliderPrefab, spawnPosition, playerVisuals.transform.rotation);
         attackCollider.GetComponent<SeekerAttackCollider>().Initialize(this, attackDamage, selfDamage);
 
         Destroy(attackCollider, attackDuration);

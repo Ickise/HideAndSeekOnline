@@ -1,7 +1,7 @@
 public class InvisibilityAbility : CooldownAbility
 {
-    private PlayerNetwork player;
-    private float duration = 4f;
+    private readonly PlayerNetwork player;
+    private readonly float invisibilityDuration = 4f;
 
     public InvisibilityAbility(PlayerNetwork player) : base(25f)
     {
@@ -10,11 +10,18 @@ public class InvisibilityAbility : CooldownAbility
 
     protected override void Activate()
     {
-        player.SetVisibility(true);
+        EnableInvisibility();
 
-        Timer.Register(duration, () =>
-        {
-            player.SetVisibility(false);
-        });
+        Timer.Register(invisibilityDuration, DisableInvisibility);
+    }
+
+    private void EnableInvisibility()
+    {
+        player.SetVisibility(true);
+    }
+
+    private void DisableInvisibility()
+    {
+        player.SetVisibility(false);
     }
 }

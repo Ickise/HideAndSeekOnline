@@ -527,9 +527,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   inputReader: {fileID: 11400000, guid: 6610aa9de0959ba41926b11ba6700734, type: 2}
-  playerMovement: {fileID: 7091212462259189575}
+  transformationController: {fileID: 3130866011115117238}
+  movementController: {fileID: 7091212462259189575}
   playerNetwork: {fileID: 8766877571379827177}
-  hiderTransformation: {fileID: 3130866011115117238}
   attackColliderPrefab: {fileID: 5293292705501213233, guid: cd58441adb1a44749b53a7be88a33452, type: 3}
   playerVisuals: {fileID: 4927391698114045115}
   attackDamage: 20

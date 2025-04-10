@@ -1,8 +1,8 @@
+using Unity.Services.Authentication;
+using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using Unity.Netcode;
-using Unity.Services.Authentication;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class GameManagerNetwork : NetworkBehaviour, IUpdate
 {
@@ -14,16 +14,18 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     [SerializeField] private GameObject playerPrefab;
 
     [SerializeField, Header("Settings")] private string sceneName = "Game";
-    private List<Vector3> spawnPositions = new List<Vector3>
+
+    [SerializeField] private List<Vector3> spawnPositions = new List<Vector3>
     {
         new Vector3(-12f, -13.5f, -13f),
         new Vector3(7.5f, -13.5f, -13f),
         new Vector3(-7.5f, -13.5f, 10.5f),
         new Vector3(-12f, -13.5f, 10.5f),
     };
-    
+
     private List<PlayerNetwork> activePlayers = new List<PlayerNetwork>();
     private List<PlayerNetwork> players = new List<PlayerNetwork>();
+
     private HashSet<ulong> clientsLoaded = new HashSet<ulong>();
     private HashSet<ulong> readyPlayers = new HashSet<ulong>();
 
@@ -57,6 +59,34 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         UpdateManager.UnregisterUpdate(this);
         inputReader.DisablePlayerInputs();
+    }
+
+    public void UpdateTick()
+    {
+        UpdateTimer();
+    }
+
+    public void SetHostGame()
+    {
+        NetworkManager.Singleton.StartHost();
+    }
+
+    public void SetClientGame()
+    {
+        NetworkManager.Singleton.StartClient();
+    }
+
+    private void UpdateTimer()
+    {
+        if (IsServer && gameTimer.Value > 0)
+        {
+            gameTimer.Value -= Time.deltaTime;
+
+            if (gameTimer.Value <= 0)
+            {
+                EndGame(false);
+            }
+        }
     }
 
     public void UnregisterPlayer(PlayerNetwork player)
@@ -97,7 +127,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     public void StartGame()
     {
         if (!IsHost) return;
-        
+
         clientsLoaded.Clear();
 
         ShowLoadingUIClientRpc();
@@ -130,7 +160,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
 
         players.Clear();
         activePlayers.Clear();
-        
+
         List<Vector3> availablePositions = new List<Vector3>(spawnPositions);
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
@@ -140,14 +170,14 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
                 Debug.LogError("Not enough spawn positions for all players!");
                 return;
             }
-            
+
             int randomIndex = Random.Range(0, availablePositions.Count);
             Vector3 spawnPosition = availablePositions[randomIndex];
             availablePositions.RemoveAt(randomIndex);
-            
+
             GameObject newPlayerObject = Instantiate(playerPrefab, spawnPosition, Quaternion.identity);
             PlayerNetwork newPlayer = newPlayerObject.GetComponent<PlayerNetwork>();
-
+            
             newPlayerObject.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId);
 
             players.Add(newPlayer);
@@ -155,23 +185,22 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         }
 
         ListExtensions.ShufflePlayers(players);
-        
+
         int totalPlayers = players.Count;
         int seekersCount = Mathf.Clamp((totalPlayers - 1) / 5 + 1, 1, totalPlayers - 1);
-        
+
         for (int i = 0; i < seekersCount; i++)
         {
             players[i].SetRole(PlayerRole.Seeker);
         }
-        
+
         for (int i = seekersCount; i < players.Count; i++)
         {
             players[i].SetRole(PlayerRole.Hider);
         }
-
-        gameTimer.Value = 300f;
-
+        
         StartGameClientRpc();
+        gameTimer.Value = 300f;
     }
 
     public float GetTimer()
@@ -194,7 +223,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
     {
         if (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsClient)
         {
-            // AuthenticationService.Instance.DeleteAccountAsync(); 
             NetworkManager.Singleton.Shutdown();
         }
 
@@ -225,7 +253,7 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
             ShowEndGameUIClientRpc();
         }
     }
-    
+
     [ClientRpc]
     private void UpdateWinnerTextForAllClientRpc(string winnerMessage)
     {
@@ -242,33 +270,6 @@ public class GameManagerNetwork : NetworkBehaviour, IUpdate
         {
             uiManagerNetwork.ShowEndGameUI();
         }
-    }
-
-    public void SetHostGame()
-    {
-        NetworkManager.Singleton.StartHost();
-    }
-
-    public void SetClientGame()
-    {
-        NetworkManager.Singleton.StartClient();
-    }
-
-    private void UpdateTimer()
-    {
-        if (IsServer && gameTimer.Value > 0)
-        {
-            gameTimer.Value -= Time.deltaTime;
-            if (gameTimer.Value <= 0)
-            {
-                EndGame(false);
-            }
-        }
-    }
-
-    public void UpdateTick()
-    {
-        UpdateTimer();
     }
 
     [ClientRpc]

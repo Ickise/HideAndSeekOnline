@@ -18,7 +18,7 @@ public class HiderTransformation : NetworkBehaviour
     private NetworkVariable<bool> isTransformed = new NetworkVariable<bool>(
         false,
         NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Owner
+        NetworkVariableWritePermission.Server
     );
 
     private void Start()

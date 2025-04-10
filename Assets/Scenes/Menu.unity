@@ -1822,6 +1822,11 @@ MonoBehaviour:
   uiManagerNetwork: {fileID: 1399349507}
   playerPrefab: {fileID: 3853574253987031401, guid: b46b1897f13e25c478a81de5ba10221b, type: 3}
   sceneName: Game
+  spawnPositions:
+  - {x: -12, y: -13.5, z: -13}
+  - {x: 7.5, y: -13.5, z: -13}
+  - {x: -7.5, y: -13.5, z: 10.5}
+  - {x: -12, y: -13.5, z: 10.5}
 --- !u!114 &214267204
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11097,9 +11102,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   loadingUI: {fileID: 918653097}
   inGameUI: {fileID: 314735418}
+  endGameUIScreen: {fileID: 53146575}
   abilityUI: {fileID: 314735421}
   healthBar: {fileID: 408019278}
-  endGameUIScreen: {fileID: 53146575}
   endGameUI: {fileID: 53146577}
 --- !u!1 &1404291681
 GameObject:

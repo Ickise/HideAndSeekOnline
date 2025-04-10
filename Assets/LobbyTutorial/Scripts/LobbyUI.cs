@@ -61,7 +61,6 @@ public class LobbyUI : MonoBehaviour
         {
             NetworkManager.Singleton.StartHost();
             gameManagerNetwork.StartGame();
-            lobbyUIObject.SetActive(false);
         });
 
         leaveLobbyButton.onClick.AddListener(() => { LobbyManager.instance.LeaveLobby(); });
@@ -83,6 +82,18 @@ public class LobbyUI : MonoBehaviour
         LobbyManager.instance.OnKickedFromLobby += LobbyManager_OnLeftLobby;
 
         Hide();
+    }
+    
+    private void OnDestroy()
+    {
+        if (LobbyManager.instance != null)
+        {
+            LobbyManager.instance.OnJoinedLobby -= UpdateLobby_Event;
+            LobbyManager.instance.OnJoinedLobbyUpdate -= UpdateLobby_Event;
+            LobbyManager.instance.OnLobbyGameModeChanged -= UpdateLobby_Event;
+            LobbyManager.instance.OnLeftLobby -= LobbyManager_OnLeftLobby;
+            LobbyManager.instance.OnKickedFromLobby -= LobbyManager_OnLeftLobby;
+        }
     }
     
     private void LobbyManager_OnLeftLobby(object sender, System.EventArgs e)
@@ -155,6 +166,8 @@ public class LobbyUI : MonoBehaviour
     {
         readyButton.interactable = true;
 
+        if(container == null) return;
+        
         foreach (Transform child in container)
         {
             if (child == playerSingleTemplate) continue;

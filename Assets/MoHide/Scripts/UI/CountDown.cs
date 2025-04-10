@@ -2,35 +2,74 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Netcode;
 
-public class CountDown : MonoBehaviour
+public class CountDown : NetworkBehaviour
 {
-    public Animation hideAlert;
-    [Header("Number")]
-    public Image Number;
-    public List<Sprite> numberSprites = new List<Sprite>();
-    [Header("Sound")]
-    private AudioSource hideAudioSource;
-    void Start()
+    [SerializeField] private Animation hideAlert;
+    [SerializeField, Header("Number")] private Image numberImage;
+    [SerializeField] private List<Sprite> numberSprites = new List<Sprite>();
+    [SerializeField, Header("Sound")] private AudioSource hideAudioSource;
+
+    private NetworkVariable<int> countdownValue = new NetworkVariable<int>(
+        10, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server
+    );
+
+    private void OnEnable()
     {
-        hideAudioSource = GetComponent<AudioSource>();
-        StartCoroutine(StartCountDown());  
+        countdownValue.OnValueChanged += OnCountdownValueChanged;
     }
 
-    IEnumerator StartCountDown()
+    private void OnDisable()
+    {
+        countdownValue.OnValueChanged -= OnCountdownValueChanged;
+    }
+
+    private void Start()
+    {
+        if (IsServer)
+        {
+            StartCountdown();
+        }
+    }
+
+    private void StartCountdown()
+    {
+        if (!IsServer) return;
+
+        StartCoroutine(StartCountdownServer());
+    }
+
+    private IEnumerator StartCountdownServer()
     {
         yield return new WaitForSeconds(0.5f);
         hideAlert.Play();
         hideAudioSource.Play();
+
         yield return new WaitForSeconds(1.5f);
+
         hideAlert.gameObject.SetActive(false);
-        Number.gameObject.SetActive(true);
-        for(int i = numberSprites.Count - 1; i >= 0; i--)
+        numberImage.gameObject.SetActive(true);
+
+        for (int i = countdownValue.Value; i >= 0; i--)
         {
-            Number.sprite = numberSprites[i];
-            yield return new WaitForSeconds(1);
+            countdownValue.Value = i;
+            yield return new WaitForSeconds(1f);
         }
-        //ici on a fini le compte à rebours (qui n'est pas mon script)
-        gameObject.SetActive(false);
+
+        countdownValue.Value = -1;
+    }
+
+
+    private void OnCountdownValueChanged(int previousValue, int newValue)
+    {
+        if (newValue >= 0 && newValue < numberSprites.Count)
+        {
+            numberImage.sprite = numberSprites[newValue];
+        }
+        else
+        {
+            gameObject.SetActive(false);
+        }
     }
 }

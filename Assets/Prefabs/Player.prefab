@@ -262,7 +262,7 @@ MonoBehaviour:
   playerNetworkRotation: {fileID: 6289484717718959465}
   distance: 5
   height: 2
-  rotationSpeed: 5
+  rotationSpeed: 25
   yMinRotation: -30
   yMaxRotation: 60
 --- !u!1 &2648112072230494506

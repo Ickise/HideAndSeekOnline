@@ -7,7 +7,7 @@ public class CameraManager : MonoBehaviour, ILateUpdate
     
     [SerializeField, Header("Settings")] private float distance = 5f;
     [SerializeField] private float height = 2f;
-    [SerializeField] private float rotationSpeed = 5f;
+    [SerializeField] private float rotationSpeed = 25f;
     [SerializeField] private float yMinRotation = -30f;
     [SerializeField] private float yMaxRotation = 60f;
     
